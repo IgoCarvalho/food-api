@@ -3,9 +3,13 @@ import { db } from "@/database/client";
 
 const app = new Elysia()
   .get("/", async () => {
-    await db.execute("SELECT 1");
+    const restaurantsWithManager = await db.query.restaurants.findMany({
+      with: {
+        manager: true,
+      },
+    });
 
-    return "Hello Elysia";
+    return { restaurantsWithManager };
   })
   .listen(3000);
 
