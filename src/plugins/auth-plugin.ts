@@ -31,5 +31,19 @@ export const authPlugin = new Elysia({ name: "auth-plugin" })
       signOut: () => {
         cookie.auth?.remove();
       },
+      getCurrentUser: async () => {
+        const jwtToken = cookie.auth?.toString();
+
+        const payload = await jwt.verify(jwtToken);
+
+        if (!payload) {
+          throw new Error("Unauthorized.");
+        }
+
+        return {
+          userId: payload.sub,
+          restaurantId: payload.restaurantId,
+        };
+      },
     };
   });
