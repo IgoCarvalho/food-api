@@ -2,6 +2,13 @@ import Elysia, { t } from "elysia";
 import { db } from "@/database/client";
 import { schema } from "@/database/schema";
 
+const bodySchema = t.Object({
+  restaurantName: t.String(),
+  managerName: t.String(),
+  email: t.String({ format: "email" }),
+  phone: t.Optional(t.String()),
+});
+
 export const registerRestaurant = new Elysia().post(
   "/restaurants",
   async ({ body, status }) => {
@@ -25,11 +32,6 @@ export const registerRestaurant = new Elysia().post(
     return status(204);
   },
   {
-    body: t.Object({
-      restaurantName: t.String(),
-      managerName: t.String(),
-      email: t.String({ format: "email" }),
-      phone: t.Optional(t.String()),
-    }),
+    body: bodySchema,
   }
 );
