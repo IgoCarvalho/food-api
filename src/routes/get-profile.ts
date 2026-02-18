@@ -1,5 +1,6 @@
 import Elysia from "elysia";
 import { db } from "@/database/client";
+import { UnauthorizedError } from "@/errors/unauthorized-error";
 import { authPlugin } from "@/plugins/auth-plugin";
 
 export const getProfile = new Elysia()
@@ -12,7 +13,7 @@ export const getProfile = new Elysia()
     });
 
     if (!user) {
-      throw new Error("User not found.");
+      throw new UnauthorizedError();
     }
 
     return user;

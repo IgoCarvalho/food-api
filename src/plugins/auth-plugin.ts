@@ -1,6 +1,7 @@
 import jwt from "@elysiajs/jwt";
 import Elysia, { t } from "elysia";
 import { env } from "@/env";
+import { UnauthorizedError } from "@/errors/unauthorized-error";
 
 const jwtSchema = t.Object({
   sub: t.String(),
@@ -10,6 +11,14 @@ const jwtSchema = t.Object({
 type JwtPayload = typeof jwtSchema.static;
 
 export const authPlugin = new Elysia({ name: "auth-plugin" })
+  .error({
+    UnauthorizedError,
+  })
+  .onError({ as: "scoped" }, ({ code, error, status }) => {
+    if (code === "UnauthorizedError") {
+      return status(401, { code, message: error.message });
+    }
+  })
   .use(
     jwt({
       secret: env.JWT_SECRET_KEY,
@@ -37,7 +46,7 @@ export const authPlugin = new Elysia({ name: "auth-plugin" })
         const payload = await jwt.verify(jwtToken);
 
         if (!payload) {
-          throw new Error("Unauthorized.");
+          throw new UnauthorizedError();
         }
 
         return {
