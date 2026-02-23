@@ -1,9 +1,9 @@
 import { authLinks } from "./auth-links";
-import { orderItems } from "./order-items";
-import { orders } from "./orders";
-import { products } from "./products";
+import { orderItems, orderItemsRelations } from "./order-items";
+import { orders, ordersRelations } from "./orders";
+import { products, productsRelations } from "./products";
 import { restaurantRelations, restaurants } from "./restaurants";
-import { users } from "./users";
+import { users, usersRelations } from "./users";
 
 export const schema = {
   users,
@@ -14,4 +14,10 @@ export const schema = {
   orderItems,
 };
 
-export const schemaRelations = { restaurantRelations };
+export const schemaRelations = {
+  usersRelations,
+  restaurantRelations,
+  productsRelations,
+  ordersRelations,
+  orderItemsRelations,
+};
