@@ -25,7 +25,7 @@ export const orders = pgTable("orders", {
     }),
 
   status: orderStatusEnum().notNull().default("pending"),
-  totalInCent: integer().notNull(),
+  totalInCents: integer().notNull(),
   createdAt: timestamp().notNull().defaultNow(),
   updatedAt: timestamp().notNull().defaultNow(),
 });
