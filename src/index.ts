@@ -7,11 +7,16 @@ import { dispatchOrder } from "./routes/dispatch-order";
 import { getManagedRestaurant } from "./routes/get-managed-restaurant";
 import { getOrderDetails } from "./routes/get-order-details";
 import { getProfile } from "./routes/get-profile";
+import { listOrders } from "./routes/list-orders";
 import { registerRestaurant } from "./routes/register-restaurant";
 import { sendAuthLink } from "./routes/send-auth-link";
 import { signOut } from "./routes/sign-out";
 
 const app = new Elysia()
+  .onError(({ error }) => {
+    console.error(error);
+  })
+  .use(listOrders)
   .use(approveOrder)
   .use(dispatchOrder)
   .use(deliverOrder)
