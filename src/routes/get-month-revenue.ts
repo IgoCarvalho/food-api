@@ -5,10 +5,11 @@ import { db } from "@/database/client";
 import { schema } from "@/database/schema";
 import { UnauthorizedError } from "@/errors/unauthorized-error";
 import { authPlugin } from "@/plugins/auth-plugin";
+import { calculatePercentageDiference } from "@/services/calculate-percentage-diference";
 
 export const getMonthRevenue = new Elysia()
   .use(authPlugin)
-  .get("/metrics/month-revenue/", async ({ getCurrentUser }) => {
+  .get("/metrics/month-revenue", async ({ getCurrentUser }) => {
     const { restaurantId } = await getCurrentUser();
 
     if (!restaurantId) {
@@ -43,20 +44,13 @@ export const getMonthRevenue = new Elysia()
       (month) => month.monthWithYear === lastMonthWithYear
     );
 
-    let percentageDifference = 0;
-
-    if (currentMonthRevenue && lastMonthRevenue) {
-      const revenueDiffFromLastMonth =
-        currentMonthRevenue.revenue - lastMonthRevenue.revenue;
-
-      percentageDifference =
-        revenueDiffFromLastMonth !== 0
-          ? (revenueDiffFromLastMonth / lastMonthRevenue.revenue) * 100
-          : 0;
-    }
+    const percentageDifference = calculatePercentageDiference({
+      currentValue: currentMonthRevenue?.revenue || 0,
+      lastValue: lastMonthRevenue?.revenue || 0,
+    });
 
     return {
       revenue: currentMonthRevenue?.revenue || 0,
-      diffFromLastMonth: Number(percentageDifference.toFixed(2)),
+      diffFromLastMonth: percentageDifference,
     };
   });
