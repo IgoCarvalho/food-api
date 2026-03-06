@@ -8,6 +8,7 @@
         "@elysiajs/jwt": "^1.4.0",
         "@paralleldrive/cuid2": "^3.3.0",
         "dayjs": "^1.11.19",
+        "dayjs-plugin-utc": "^0.1.2",
         "drizzle-orm": "^0.45.1",
         "elysia": "^1.4.22",
         "nodemailer": "^8.0.1",
@@ -150,6 +151,8 @@
     "cookie": ["cookie@1.1.1", "", {}, "sha512-ei8Aos7ja0weRpFzJnEA9UHJ/7XQmqglbRwnf2ATjcB9Wq874VKH9kfjjirM6UhU2/E5fFYadylyhFldcqSidQ=="],
 
     "dayjs": ["dayjs@1.11.19", "", {}, "sha512-t5EcLVS6QPBNqM2z8fakk/NKel+Xzshgt8FFKAn+qwlD1pzZWxh0nVCrvFK7ZDb6XucZeF9z8C7CBWTRIVApAw=="],
+
+    "dayjs-plugin-utc": ["dayjs-plugin-utc@0.1.2", "", {}, "sha512-ExERH5o3oo6jFOdkvMP3gytTCQ9Ksi5PtylclJWghr7k7m3o2U5QrwtdiJkOxLOH4ghr0EKhpqGefzGz1VvVJg=="],
 
     "debug": ["debug@4.4.3", "", { "dependencies": { "ms": "^2.1.3" } }, "sha512-RGwwWnwQvkVfavKVt22FGLw+xYSdzARwm0ru6DhTVA3umU5hZc28V3kO4stgYryrTlLpuvgI9GiijltAjNbcqA=="],
 

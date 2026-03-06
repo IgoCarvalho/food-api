@@ -4,6 +4,7 @@ import { authenticateFromLink } from "./routes/authenticate-from-link";
 import { cancelOrder } from "./routes/cancel-order";
 import { deliverOrder } from "./routes/deliver-order";
 import { dispatchOrder } from "./routes/dispatch-order";
+import { getDailyRevenueInPeriod } from "./routes/get-daily-revenue-in-period";
 import { getDayOrdersAmount } from "./routes/get-day-orders-amount";
 import { getManagedRestaurant } from "./routes/get-managed-restaurant";
 import { getMonthCanceledOrdersAmount } from "./routes/get-month-canceled-orders-amount";
@@ -21,6 +22,7 @@ const app = new Elysia()
   .onError(({ error }) => {
     console.error(error);
   })
+  .use(getDailyRevenueInPeriod)
   .use(getPopularProducts)
   .use(getMonthCanceledOrdersAmount)
   .use(getMonthOrdersAmount)
