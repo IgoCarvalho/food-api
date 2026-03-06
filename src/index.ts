@@ -10,6 +10,7 @@ import { getMonthCanceledOrdersAmount } from "./routes/get-month-canceled-orders
 import { getMonthOrdersAmount } from "./routes/get-month-orders-amount";
 import { getMonthRevenue } from "./routes/get-month-revenue";
 import { getOrderDetails } from "./routes/get-order-details";
+import { getPopularProducts } from "./routes/get-popular-products";
 import { getProfile } from "./routes/get-profile";
 import { listOrders } from "./routes/list-orders";
 import { registerRestaurant } from "./routes/register-restaurant";
@@ -20,6 +21,7 @@ const app = new Elysia()
   .onError(({ error }) => {
     console.error(error);
   })
+  .use(getPopularProducts)
   .use(getMonthCanceledOrdersAmount)
   .use(getMonthOrdersAmount)
   .use(getDayOrdersAmount)
