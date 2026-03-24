@@ -18,12 +18,14 @@ import { listOrders } from "./routes/list-orders";
 import { registerRestaurant } from "./routes/register-restaurant";
 import { sendAuthLink } from "./routes/send-auth-link";
 import { signOut } from "./routes/sign-out";
+import { updateProfile } from "./routes/update-profile";
 
 const app = new Elysia()
   .use(cors())
   .onError(({ error, code }) => {
     console.error({ code, error });
   })
+  .use(updateProfile)
   .use(getDailyRevenueInPeriod)
   .use(getPopularProducts)
   .use(getMonthCanceledOrdersAmount)
