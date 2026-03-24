@@ -1,3 +1,4 @@
+import cors from "@elysiajs/cors";
 import { Elysia } from "elysia";
 import { approveOrder } from "./routes/approve-order";
 import { authenticateFromLink } from "./routes/authenticate-from-link";
@@ -19,8 +20,9 @@ import { sendAuthLink } from "./routes/send-auth-link";
 import { signOut } from "./routes/sign-out";
 
 const app = new Elysia()
-  .onError(({ error }) => {
-    console.error(error);
+  .use(cors())
+  .onError(({ error, code }) => {
+    console.error({ code, error });
   })
   .use(getDailyRevenueInPeriod)
   .use(getPopularProducts)
