@@ -21,7 +21,7 @@ export const listOrders = new Elysia().use(authPlugin).get(
     const { customerName, orderId, status, page = 1 } = query;
 
     const itemsPerPage = 10;
-    const pageIndex = page * itemsPerPage;
+    const pageIndex = (page - 1) * itemsPerPage;
 
     const { restaurantId } = await getCurrentUser();
 
@@ -58,7 +58,7 @@ export const listOrders = new Elysia().use(authPlugin).get(
         .limit(itemsPerPage)
         .offset(pageIndex)
         .orderBy((fields) => [
-          sql`CASE ${fields.status} 
+          sql`CASE ${fields.status}
                 WHEN 'pending' THEN 1
                 WHEN 'processing' THEN 2
                 WHEN 'delivering' THEN 3
@@ -74,7 +74,7 @@ export const listOrders = new Elysia().use(authPlugin).get(
     const nextPage = totalOrders > pageIndex + itemsPerPage ? page + 1 : null;
 
     return {
-      orders,
+      data: orders,
       meta: {
         page,
         nextPage,
