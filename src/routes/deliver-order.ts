@@ -1,53 +1,33 @@
-import { and, eq } from "drizzle-orm";
 import Elysia, { t } from "elysia";
-import { db } from "@/database/client";
-import { schema } from "@/database/schema";
-import { UnauthorizedError } from "@/errors/unauthorized-error";
+import { OrderNotDeliveringError } from "@/errors/order-not-delivering-error";
+import { OrderNotFoundError } from "@/errors/order-not-found-error";
 import { authPlugin } from "@/plugins/auth-plugin";
+import { DeliverOrderUseCase } from "@/use-cases/deliver-order";
 
 const paramsSchema = t.Object({
   orderId: t.String(),
 });
 
-export const deliverOrder = new Elysia().use(authPlugin).patch(
-  "/orders/:orderId/deliver",
-  async ({ getCurrentUser, params, status }) => {
-    const { orderId } = params;
-    const { restaurantId } = await getCurrentUser();
-
-    if (!restaurantId) {
-      throw new UnauthorizedError();
+export const deliverOrder = new Elysia()
+  .use(authPlugin)
+  .onError({ as: "scoped" }, ({ error, status }) => {
+    if (error instanceof OrderNotFoundError) {
+      return status(404, error.message);
     }
 
-    const order = await db.query.orders.findFirst({
-      where: (fields, { eq, and }) =>
-        and(eq(fields.id, orderId), eq(fields.restaurantId, restaurantId)),
-    });
-
-    if (!order) {
-      return status(404, "Order not found.");
+    if (error instanceof OrderNotDeliveringError) {
+      return status(400, error.message);
     }
+  })
+  .patch(
+    "/orders/:orderId/deliver",
+    async ({ getCurrentUser, params }) => {
+      const { orderId } = params;
+      const { restaurantId } = await getCurrentUser();
 
-    if (order.status !== "delivering") {
-      return status(
-        400,
-        "You can only deliver orders that are being delivered."
-      );
+      await new DeliverOrderUseCase().execute({ orderId, restaurantId });
+    },
+    {
+      params: paramsSchema,
     }
-
-    await db
-      .update(schema.orders)
-      .set({
-        status: "delivered",
-      })
-      .where(
-        and(
-          eq(schema.orders.id, orderId),
-          eq(schema.orders.restaurantId, restaurantId)
-        )
-      );
-  },
-  {
-    params: paramsSchema,
-  }
-);
+  );

@@ -1,23 +1,22 @@
 import Elysia from "elysia";
-import { db } from "@/database/client";
+import { RestaurantNotFoundError } from "@/errors/restaurant-not-found-error";
+import { UserIsNotAManagerError } from "@/errors/user-is-not-a-manager-error";
 import { authPlugin } from "@/plugins/auth-plugin";
+import { GetManagedRestaurantUseCase } from "@/use-cases/get-managed-restaurant";
 
 export const getManagedRestaurant = new Elysia()
   .use(authPlugin)
+  .onError({ as: "scoped" }, ({ error, status }) => {
+    if (error instanceof UserIsNotAManagerError) {
+      return status(401, error.message);
+    }
+
+    if (error instanceof RestaurantNotFoundError) {
+      return status(404, error.message);
+    }
+  })
   .get("/managed-restaurant", async ({ getCurrentUser }) => {
     const { restaurantId } = await getCurrentUser();
 
-    if (!restaurantId) {
-      throw new Error("User is not a manager.");
-    }
-
-    const managedRestaurant = await db.query.restaurants.findFirst({
-      where: (fields, { eq }) => eq(fields.id, restaurantId),
-    });
-
-    if (!managedRestaurant) {
-      throw new Error("Restaurant not found.");
-    }
-
-    return managedRestaurant;
+    return new GetManagedRestaurantUseCase().execute({ restaurantId });
   });

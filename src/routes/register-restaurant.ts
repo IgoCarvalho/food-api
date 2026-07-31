@@ -1,6 +1,5 @@
 import Elysia, { t } from "elysia";
-import { db } from "@/database/client";
-import { schema } from "@/database/schema";
+import { RegisterRestaurantUseCase } from "@/use-cases/register-restaurant";
 
 const bodySchema = t.Object({
   restaurantName: t.String(),
@@ -14,19 +13,11 @@ export const registerRestaurant = new Elysia().post(
   async ({ body, status }) => {
     const { email, managerName, restaurantName, phone } = body;
 
-    const [manager] = await db
-      .insert(schema.users)
-      .values({
-        name: managerName,
-        email,
-        phone,
-        role: "manager",
-      })
-      .returning({ id: schema.users.id });
-
-    await db.insert(schema.restaurants).values({
-      name: restaurantName,
-      managerId: manager?.id,
+    await new RegisterRestaurantUseCase().execute({
+      restaurantName,
+      managerName,
+      email,
+      phone,
     });
 
     return status(204);

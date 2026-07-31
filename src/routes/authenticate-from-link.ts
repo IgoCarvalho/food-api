@@ -1,53 +1,42 @@
-import dayjs from "dayjs";
-import { eq } from "drizzle-orm";
 import Elysia, { t } from "elysia";
-import { db } from "@/database/client";
-import { schema } from "@/database/schema";
+import { AuthLinkExpiredError } from "@/errors/auth-link-expired-error";
+import { AuthLinkNotFoundError } from "@/errors/auth-link-not-found-error";
 import { authPlugin } from "@/plugins/auth-plugin";
+import { AuthenticateFromLinkUseCase } from "@/use-cases/authenticate-from-link";
 
 const querySchema = t.Object({
   code: t.String(),
   redirect: t.String(),
 });
 
-export const authenticateFromLink = new Elysia().use(authPlugin).get(
-  "auth-links/authenticate",
-  async ({ query, redirect, signUser }) => {
-    const { code, redirect: redirectUrl } = query;
-
-    const authLinkFromCode = await db.query.authLinks.findFirst({
-      where: (fields, { eq }) => eq(fields.code, code),
-    });
-
-    if (!authLinkFromCode) {
-      throw new Error("Auth link not found.");
+export const authenticateFromLink = new Elysia()
+  .use(authPlugin)
+  .onError({ as: "scoped" }, ({ error, status }) => {
+    if (
+      error instanceof AuthLinkNotFoundError ||
+      error instanceof AuthLinkExpiredError
+    ) {
+      return status(401, error.message);
     }
+  })
+  .get(
+    "auth-links/authenticate",
+    async ({ query, redirect, signUser }) => {
+      const { code, redirect: redirectUrl } = query;
 
-    const daysSinceAuthLinkWasCreated = dayjs().diff(
-      authLinkFromCode.createdAt,
-      "days"
-    );
+      const { userId, restaurantId } =
+        await new AuthenticateFromLinkUseCase().execute({
+          code,
+        });
 
-    if (daysSinceAuthLinkWasCreated > 7) {
-      throw new Error("Auth link expired.");
+      await signUser({
+        sub: userId,
+        restaurantId,
+      });
+
+      return redirect(redirectUrl);
+    },
+    {
+      query: querySchema,
     }
-
-    const managedRestaurant = await db.query.restaurants.findFirst({
-      where: (fields, { eq }) => eq(fields.managerId, authLinkFromCode.userId),
-    });
-
-    await signUser({
-      sub: authLinkFromCode.userId,
-      restaurantId: managedRestaurant?.id,
-    });
-
-    await db
-      .delete(schema.authLinks)
-      .where(eq(schema.authLinks.id, authLinkFromCode.id));
-
-    return redirect(redirectUrl);
-  },
-  {
-    query: querySchema,
-  }
-);
+  );

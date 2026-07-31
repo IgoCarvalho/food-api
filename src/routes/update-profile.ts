@@ -1,9 +1,6 @@
-import { eq } from "drizzle-orm";
 import Elysia, { t } from "elysia";
-import { db } from "@/database/client";
-import { schema } from "@/database/schema";
-import { UnauthorizedError } from "@/errors/unauthorized-error";
 import { authPlugin } from "@/plugins/auth-plugin";
+import { UpdateProfileUseCase } from "@/use-cases/update-profile";
 
 const bodySchema = t.Object({
   name: t.String(),
@@ -14,20 +11,13 @@ export const updateProfile = new Elysia().use(authPlugin).put(
   "/profile",
   async ({ getCurrentUser, body, status }) => {
     const { restaurantId } = await getCurrentUser();
-
-    if (!restaurantId) {
-      throw new UnauthorizedError();
-    }
-
     const { name, description } = body;
 
-    await db
-      .update(schema.restaurants)
-      .set({
-        name,
-        description,
-      })
-      .where(eq(schema.restaurants.id, restaurantId));
+    await new UpdateProfileUseCase().execute({
+      restaurantId,
+      name,
+      description,
+    });
 
     return status(204);
   },

@@ -1,66 +1,35 @@
-import dayjs from "dayjs";
-import utc from "dayjs/plugin/utc";
-import { and, between, desc, eq, sql, sum } from "drizzle-orm";
 import Elysia, { t } from "elysia";
-import { db } from "@/database/client";
-import { schema } from "@/database/schema";
-import { UnauthorizedError } from "@/errors/unauthorized-error";
+import { InvalidPeriodError } from "@/errors/invalid-period-error";
 import { authPlugin } from "@/plugins/auth-plugin";
-
-dayjs.extend(utc);
+import { GetDailyRevenueInPeriodUseCase } from "@/use-cases/get-daily-revenue-in-period";
 
 const querySchema = t.Object({
   from: t.Optional(t.String()),
   to: t.Optional(t.String()),
 });
 
-export const getDailyRevenueInPeriod = new Elysia().use(authPlugin).get(
-  "/metrics/daily-revenue-in-period",
-  async ({ query, status, getCurrentUser }) => {
-    const { restaurantId } = await getCurrentUser();
-
-    if (!restaurantId) {
-      throw new UnauthorizedError();
-    }
-
-    const { from, to } = query;
-
-    const startDate = from
-      ? dayjs.utc(from)
-      : dayjs().utc().subtract(7, "days");
-    const endDateFallback = from ? startDate.add(7, "days") : dayjs.utc();
-    const endDate = to ? dayjs.utc(to) : endDateFallback;
-
-    if (startDate.isAfter(endDate) || endDate.diff(startDate, "days") > 7) {
+export const getDailyRevenueInPeriod = new Elysia()
+  .use(authPlugin)
+  .onError({ as: "scoped" }, ({ error, status }) => {
+    if (error instanceof InvalidPeriodError) {
       return status(400, {
-        message: "Invalid period.",
+        message: error.message,
       });
     }
+  })
+  .get(
+    "/metrics/daily-revenue-in-period",
+    async ({ query, getCurrentUser }) => {
+      const { restaurantId } = await getCurrentUser();
+      const { from, to } = query;
 
-    const revenuePerDay = await db
-      .select({
-        date: sql<string>`TO_CHAR(${schema.orders.createdAt}, 'YYYY-MM-DD')`,
-        revenue: sum(schema.orders.totalInCents).mapWith(Number),
-      })
-      .from(schema.orders)
-      .where(
-        and(
-          eq(schema.orders.restaurantId, restaurantId),
-          between(
-            schema.orders.createdAt,
-            startDate.startOf("day").toDate(),
-            endDate.endOf("day").toDate()
-          )
-        )
-      )
-      .orderBy((fields) => desc(fields.date))
-      .groupBy((fields) => fields.date);
-
-    return {
-      revenuePerDay,
-    };
-  },
-  {
-    query: querySchema,
-  }
-);
+      return new GetDailyRevenueInPeriodUseCase().execute({
+        restaurantId,
+        from,
+        to,
+      });
+    },
+    {
+      query: querySchema,
+    }
+  );
