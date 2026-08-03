@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "food-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-07-31",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "food-api",
+      "database_id": "392f08dd-f39d-470d-bfc8-dcb2e435867e"
+    }
+  ]
+}

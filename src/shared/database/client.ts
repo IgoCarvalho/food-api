@@ -1,8 +1,11 @@
-import { drizzle } from "drizzle-orm/libsql";
-import { env } from "../env";
+import { type AnyD1Database, drizzle } from "drizzle-orm/d1";
 import { schema, schemaRelations } from "./schema";
 
-export const db = drizzle(env.DATABASE_URL, {
-  schema: { ...schema, ...schemaRelations },
-  casing: "snake_case",
-});
+export function buildDb(d1: AnyD1Database) {
+  return drizzle(d1, {
+    schema: { ...schema, ...schemaRelations },
+    casing: "snake_case",
+  });
+}
+
+export type AppDb = ReturnType<typeof buildDb>;
