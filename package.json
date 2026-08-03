@@ -12,26 +12,25 @@
     "fix": "ultracite fix src/",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:seed": "bun run src/database/seed.ts",
+    "db:seed": "bun run src/shared/database/seed.ts",
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
     "@elysiajs/cors": "^1.4.1",
     "@elysiajs/jwt": "^1.4.0",
+    "@libsql/client": "^0.17.4",
     "@paralleldrive/cuid2": "^3.3.0",
     "dayjs": "^1.11.19",
     "dayjs-plugin-utc": "^0.1.2",
     "drizzle-orm": "^0.45.1",
     "elysia": "^1.4.22",
-    "nodemailer": "^8.0.1",
-    "pg": "^8.18.0"
+    "nodemailer": "^8.0.1"
   },
   "devDependencies": {
     "@biomejs/biome": "2.3.12",
     "@faker-js/faker": "^10.3.0",
     "@types/bun": "latest",
     "@types/nodemailer": "^7.0.10",
-    "@types/pg": "^8.16.0",
     "drizzle-kit": "^0.31.8",
     "drizzle-seed": "^0.3.1",
     "ultracite": "7.1.1"

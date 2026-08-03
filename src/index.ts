@@ -1,49 +1,92 @@
 import cors from "@elysiajs/cors";
 import { Elysia } from "elysia";
-import { approveOrder } from "./routes/approve-order";
-import { authenticateFromLink } from "./routes/authenticate-from-link";
-import { cancelOrder } from "./routes/cancel-order";
-import { deliverOrder } from "./routes/deliver-order";
-import { dispatchOrder } from "./routes/dispatch-order";
-import { getDailyRevenueInPeriod } from "./routes/get-daily-revenue-in-period";
-import { getDayOrdersAmount } from "./routes/get-day-orders-amount";
-import { getManagedRestaurant } from "./routes/get-managed-restaurant";
-import { getMonthCanceledOrdersAmount } from "./routes/get-month-canceled-orders-amount";
-import { getMonthOrdersAmount } from "./routes/get-month-orders-amount";
-import { getMonthRevenue } from "./routes/get-month-revenue";
-import { getOrderDetails } from "./routes/get-order-details";
-import { getPopularProducts } from "./routes/get-popular-products";
-import { getProfile } from "./routes/get-profile";
-import { listOrders } from "./routes/list-orders";
-import { registerRestaurant } from "./routes/register-restaurant";
-import { sendAuthLink } from "./routes/send-auth-link";
-import { signOut } from "./routes/sign-out";
-import { updateProfile } from "./routes/update-profile";
+import { accountsModule } from "@/modules/accounts";
+import { SqliteUsersRepository } from "@/modules/accounts/repositories/sqlite/sqlite-users-repository";
+import { GetProfileUseCase } from "@/modules/accounts/use-cases/get-profile";
+import { authModule } from "@/modules/auth";
+import { SqliteAuthLinksRepository } from "@/modules/auth/repositories/sqlite/sqlite-auth-links-repository";
+import { AuthenticateFromLinkUseCase } from "@/modules/auth/use-cases/authenticate-from-link";
+import { SendAuthLinkUseCase } from "@/modules/auth/use-cases/send-auth-link";
+import { metricsModule } from "@/modules/metrics";
+import { GetDailyRevenueInPeriodUseCase } from "@/modules/metrics/use-cases/get-daily-revenue-in-period";
+import { GetDayOrdersAmountUseCase } from "@/modules/metrics/use-cases/get-day-orders-amount";
+import { GetMonthCanceledOrdersAmountUseCase } from "@/modules/metrics/use-cases/get-month-canceled-orders-amount";
+import { GetMonthOrdersAmountUseCase } from "@/modules/metrics/use-cases/get-month-orders-amount";
+import { GetMonthRevenueUseCase } from "@/modules/metrics/use-cases/get-month-revenue";
+import { GetPopularProductsUseCase } from "@/modules/metrics/use-cases/get-popular-products";
+import { ordersModule } from "@/modules/orders";
+import { SqliteOrdersRepository } from "@/modules/orders/repositories/sqlite/sqlite-orders-repository";
+import { ApproveOrderUseCase } from "@/modules/orders/use-cases/approve-order";
+import { CancelOrderUseCase } from "@/modules/orders/use-cases/cancel-order";
+import { DeliverOrderUseCase } from "@/modules/orders/use-cases/deliver-order";
+import { DispatchOrderUseCase } from "@/modules/orders/use-cases/dispatch-order";
+import { GetOrderDetailsUseCase } from "@/modules/orders/use-cases/get-order-details";
+import { ListOrdersUseCase } from "@/modules/orders/use-cases/list-orders";
+import { SqliteProductsRepository } from "@/modules/products/repositories/sqlite/sqlite-products-repository";
+import { restaurantsModule } from "@/modules/restaurants";
+import { SqliteRestaurantsRepository } from "@/modules/restaurants/repositories/sqlite/sqlite-restaurants-repository";
+import { GetManagedRestaurantUseCase } from "@/modules/restaurants/use-cases/get-managed-restaurant";
+import { GetRestaurantWithProductsUseCase } from "@/modules/restaurants/use-cases/get-restaurant-with-products";
+import { RegisterRestaurantUseCase } from "@/modules/restaurants/use-cases/register-restaurant";
+import { UpdateProfileUseCase } from "@/modules/restaurants/use-cases/update-profile";
+
+const authLinksRepo = new SqliteAuthLinksRepository();
+const usersRepo = new SqliteUsersRepository();
+const restaurantsRepo = new SqliteRestaurantsRepository();
+const ordersRepo = new SqliteOrdersRepository();
+const productsRepo = new SqliteProductsRepository();
 
 const app = new Elysia()
   .use(cors())
   .onError(({ error, code }) => {
     console.error({ code, error });
   })
-  .use(updateProfile)
-  .use(getDailyRevenueInPeriod)
-  .use(getPopularProducts)
-  .use(getMonthCanceledOrdersAmount)
-  .use(getMonthOrdersAmount)
-  .use(getDayOrdersAmount)
-  .use(getMonthRevenue)
-  .use(listOrders)
-  .use(approveOrder)
-  .use(dispatchOrder)
-  .use(deliverOrder)
-  .use(cancelOrder)
-  .use(getOrderDetails)
-  .use(registerRestaurant)
-  .use(sendAuthLink)
-  .use(authenticateFromLink)
-  .use(getProfile)
-  .use(getManagedRestaurant)
-  .use(signOut);
+  .use(
+    authModule({
+      sendAuthLink: new SendAuthLinkUseCase(usersRepo, authLinksRepo),
+      authenticateFromLink: new AuthenticateFromLinkUseCase(
+        authLinksRepo,
+        restaurantsRepo
+      ),
+    })
+  )
+  .use(accountsModule({ getProfile: new GetProfileUseCase(usersRepo) }))
+  .use(
+    restaurantsModule({
+      registerRestaurant: new RegisterRestaurantUseCase(
+        usersRepo,
+        restaurantsRepo
+      ),
+      getManagedRestaurant: new GetManagedRestaurantUseCase(restaurantsRepo),
+      updateProfile: new UpdateProfileUseCase(restaurantsRepo),
+      getRestaurant: new GetRestaurantWithProductsUseCase(
+        restaurantsRepo,
+        productsRepo
+      ),
+    })
+  )
+  .use(
+    ordersModule({
+      listOrders: new ListOrdersUseCase(ordersRepo),
+      getOrderDetails: new GetOrderDetailsUseCase(ordersRepo),
+      approveOrder: new ApproveOrderUseCase(ordersRepo),
+      cancelOrder: new CancelOrderUseCase(ordersRepo),
+      deliverOrder: new DeliverOrderUseCase(ordersRepo),
+      dispatchOrder: new DispatchOrderUseCase(ordersRepo),
+    })
+  )
+  .use(
+    metricsModule({
+      getDailyRevenueInPeriod: new GetDailyRevenueInPeriodUseCase(ordersRepo),
+      getDayOrdersAmount: new GetDayOrdersAmountUseCase(ordersRepo),
+      getMonthCanceledOrdersAmount: new GetMonthCanceledOrdersAmountUseCase(
+        ordersRepo
+      ),
+      getMonthOrdersAmount: new GetMonthOrdersAmountUseCase(ordersRepo),
+      getMonthRevenue: new GetMonthRevenueUseCase(ordersRepo),
+      getPopularProducts: new GetPopularProductsUseCase(productsRepo),
+    })
+  );
 
 app.listen(3333);
 

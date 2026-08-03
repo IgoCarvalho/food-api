@@ -1,1 +1,0 @@
-ALTER TABLE "orders" RENAME COLUMN "total_in_cent" TO "total_in_cents";
