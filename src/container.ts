@@ -1,15 +1,16 @@
 import type { D1Database } from "@cloudflare/workers-types";
-import { Container, type SpecMap } from "@inferdi/inferdi";
-import { type AppDb, buildDb } from "./shared/database/client";
+import { Container } from "@inferdi/inferdi";
+import { accountsModule } from "./modules/accounts";
+import { buildSharedModule } from "./shared/shared-module";
 
 interface Env {
   DB: D1Database;
 }
 
-export type SharedModules = SpecMap<{ db: AppDb }>;
-
 export function buildRootContainer(env: Env) {
-  return new Container().registerFactory("db", () => buildDb(env.DB));
+  const sharedModule = buildSharedModule(env);
+
+  return new Container().use(sharedModule).use(accountsModule);
 }
 
 export type RootContainer = ReturnType<typeof buildRootContainer>;

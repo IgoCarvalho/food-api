@@ -1,11 +1,13 @@
-import { Value } from "@sinclair/typebox/value";
-import { t } from "elysia";
+import { z } from "@hono/zod-openapi";
 
-const envSchema = t.Object({
-  DATABASE_URL: t.String(),
-  API_BASE_URL: t.String({ format: "uri" }),
-  AUTH_REDIRECT_URL: t.String({ format: "uri" }),
-  JWT_SECRET_KEY: t.String(),
+const envSchema = z.object({
+  JWT_SECRET_KEY: z.string(),
+  JWT_SECRET_KEYs: z.number(),
 });
 
-export const env = Value.Parse(envSchema, process.env);
+export type Env = z.infer<typeof envSchema>;
+
+export function readConfig(env: unknown) {
+  const data = envSchema.parse(env);
+  return data;
+}

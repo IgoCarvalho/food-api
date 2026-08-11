@@ -1,26 +1,29 @@
-import type { userRole } from "@/shared/database/schema/users";
-
-export type UserRole = (typeof userRole)[number];
+export type UserRole = "manager" | "customer";
 
 export interface UserRow {
   id: string;
-  name: string;
-  email: string;
+  fullname: string;
+  username: string;
+  password: string;
+  email: string | null;
   phone: string | null;
   role: UserRole;
-  createdAt: string;
-  updatedAt: string;
+  createdAt: Date;
+  updatedAt: Date | null;
 }
 
 export interface CreateUserData {
-  name: string;
-  email: string;
-  phone?: string;
+  id?: string;
+  fullname: string;
+  username: string;
+  password: string;
+  email?: string | null;
+  phone?: string | null;
   role: UserRole;
 }
 
 export interface UsersRepository {
   findById(id: string): Promise<UserRow | null>;
-  findByEmail(email: string): Promise<UserRow | null>;
+  findByUsername(username: string): Promise<UserRow | null>;
   create(data: CreateUserData): Promise<UserRow>;
 }

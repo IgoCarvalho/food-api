@@ -54,12 +54,14 @@ CREATE TABLE `restaurants` (
 --> statement-breakpoint
 CREATE TABLE `users` (
 	`id` text PRIMARY KEY NOT NULL,
-	`name` text NOT NULL,
-	`email` text NOT NULL,
+	`fullname` text NOT NULL,
+	`password` text NOT NULL,
+	`username` text NOT NULL,
+	`email` text,
 	`phone` text,
 	`role` text DEFAULT 'customer' NOT NULL,
 	`created_at` text DEFAULT (datetime('now')) NOT NULL,
 	`updated_at` text DEFAULT (datetime('now')) NOT NULL
 );
 --> statement-breakpoint
-CREATE UNIQUE INDEX `users_email_unique` ON `users` (`email`);
+CREATE UNIQUE INDEX `users_username_unique` ON `users` (`username`);

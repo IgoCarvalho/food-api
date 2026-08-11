@@ -1,12 +1,25 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "extends": ["ultracite/biome/core"],
+  "extends": [
+    "ultracite/biome/core"
+  ],
   "files": {
-    "includes": ["src/**/*.ts"]
+    "includes": [
+      "src/**/*.ts"
+    ]
+  },
+  "linter": {
+    "rules": {
+      "style": {
+        "noParameterProperties": "off"
+      }
+    }
   },
   "overrides": [
     {
-      "includes": ["src/modules/*/index.ts"],
+      "includes": [
+        "src/modules/*/index.ts"
+      ],
       "linter": {
         "rules": {
           "performance": {

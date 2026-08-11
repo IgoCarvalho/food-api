@@ -1,15 +1,17 @@
+import { swaggerUI } from "@hono/swagger-ui";
+import { OpenAPIHono } from "@hono/zod-openapi";
 import { inferdiHono } from "@inferdi/hono";
 import { sql } from "drizzle-orm";
-import { Hono } from "hono";
 import type { AppEnv } from ".";
 import type { RootContainer } from "./container";
+import { accountsRoutes } from "./modules/accounts";
 
 export function buildApp(root: RootContainer) {
-  const app = new Hono<AppEnv>();
+  const app = new OpenAPIHono<AppEnv>();
 
   app.use("*", inferdiHono({ container: root, key: "container" }));
 
-  app.get("/", (c) => c.json(["Hello World!x", { env: c.env }]));
+  app.get("/", (c) => c.json({ ok: true }));
 
   app.get("/_di/health", async (c) => {
     const db = c.var.container.get("db");
@@ -18,6 +20,19 @@ export function buildApp(root: RootContainer) {
 
     return c.json({ ok: true });
   });
+
+  app.route("/", accountsRoutes);
+
+  app.doc("/openapi.json", {
+    openapi: "3.0.0",
+    info: {
+      version: "1.0.0",
+      title: "My API",
+    },
+    servers: [{ url: "/" }],
+  });
+
+  app.get("/docs", swaggerUI({ url: "/openapi.json" }));
 
   return app;
 }

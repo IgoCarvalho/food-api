@@ -10,8 +10,10 @@ export const users = sqliteTable("users", {
   id: text()
     .$defaultFn(() => createId())
     .primaryKey(),
-  name: text().notNull(),
-  email: text().notNull().unique(),
+  fullname: text().notNull(),
+  password: text().notNull(),
+  username: text().notNull().unique(),
+  email: text(),
   phone: text(),
   role: text({ enum: userRole }).default("customer").notNull(),
   createdAt: text().notNull().default(sql`(datetime('now'))`),
