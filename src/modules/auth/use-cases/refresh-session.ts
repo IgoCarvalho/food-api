@@ -8,7 +8,7 @@ import type { RefreshTokenPayload } from "../jwt-payloads";
 import type { SessionsRepository } from "../repositories/sessions-repository";
 
 interface RefreshSessionParams {
-  refreshToken: string;
+  refreshToken: RefreshTokenPayload;
 }
 
 interface RefreshSessionResult {
@@ -25,18 +25,11 @@ export class RefreshSessionUseCase {
   async execute({
     refreshToken,
   }: RefreshSessionParams): Promise<RefreshSessionResult> {
-    const payload =
-      await this.encrypter.verify<RefreshTokenPayload>(refreshToken);
-
-    if (!payload || payload.type !== "refresh") {
-      throw new UnauthorizedError();
-    }
-
-    const session = await this.sessionsRepository.findById(payload.jti);
+    const session = await this.sessionsRepository.findById(refreshToken.jti);
 
     if (
       !session ||
-      session.userId !== payload.sub ||
+      session.userId !== refreshToken.sub ||
       session.revokedAt !== null ||
       session.expiresAt.getTime() <= Date.now()
     ) {

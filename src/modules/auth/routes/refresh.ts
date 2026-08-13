@@ -1,5 +1,10 @@
-import { createRoute, defineOpenAPIRoute, z } from "@hono/zod-openapi";
-import { deleteCookie, getCookie, setCookie } from "hono/cookie";
+import {
+  createRoute,
+  defineOpenAPIRoute,
+  type RouteConfigToEnv,
+  z,
+} from "@hono/zod-openapi";
+import { deleteCookie, setCookie } from "hono/cookie";
 import type { AppEnv } from "@/index";
 import { UnauthorizedError } from "@/shared/errors/unauthorized-error";
 import {
@@ -8,6 +13,7 @@ import {
   REFRESH_COOKIE_NAME,
   REFRESH_TOKEN_TTL_SECONDS,
 } from "../constants";
+import { refreshAuth } from "../middleware/refresh-auth";
 
 const errorSchema = z
   .object({
@@ -21,6 +27,7 @@ const route = createRoute({
   method: "post",
   path: "/auth/refresh",
   tags: ["auth"],
+  middleware: [refreshAuth] as const,
   summary: "Rotate access and refresh tokens",
   description:
     "Reads the httpOnly `refresh` cookie, validates the server-side session and issues a new token pair, revoking the previous refresh token (rotation).",
@@ -40,12 +47,15 @@ const route = createRoute({
   },
 });
 
-export const refresh = defineOpenAPIRoute<typeof route, AppEnv>({
+export const refresh = defineOpenAPIRoute<
+  typeof route,
+  AppEnv & RouteConfigToEnv<typeof route>
+>({
   route,
   handler: async (c) => {
     const refreshSession = c.var.container.get("refreshSessionUseCase");
 
-    const refreshToken = getCookie(c, REFRESH_COOKIE_NAME) ?? "";
+    const refreshToken = c.var.refreshToken;
 
     try {
       const { accessToken, refreshToken: newRefreshToken } =

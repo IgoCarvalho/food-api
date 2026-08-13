@@ -1,7 +1,11 @@
-import { createRoute, defineOpenAPIRoute, z } from "@hono/zod-openapi";
+import {
+  createRoute,
+  defineOpenAPIRoute,
+  type RouteConfigToEnv,
+  z,
+} from "@hono/zod-openapi";
 import type { AppEnv } from "@/index";
 import { requireAuth } from "@/modules/auth";
-import { UnauthorizedError } from "@/shared/errors/unauthorized-error";
 
 const profileSchema = z
   .object({
@@ -66,16 +70,15 @@ const route = createRoute({
   },
 });
 
-export const getProfile = defineOpenAPIRoute<typeof route, AppEnv>({
+export const getProfile = defineOpenAPIRoute<
+  typeof route,
+  AppEnv & RouteConfigToEnv<typeof route>
+>({
   route,
   handler: async (c) => {
     const getProfileUseCase = c.var.container.get("getProfileUseCase");
 
-    const currentUser = c.var.currentUser;
-
-    if (!currentUser) {
-      throw new UnauthorizedError();
-    }
+    const currentUser = c.var.user;
 
     const profile = await getProfileUseCase.execute({
       userId: currentUser.userId,
