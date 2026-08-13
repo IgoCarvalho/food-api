@@ -5,11 +5,23 @@ import { sql } from "drizzle-orm";
 import type { AppEnv } from ".";
 import type { RootContainer } from "./container";
 import { accountsRoutes } from "./modules/accounts";
+import { authRoutes } from "./modules/auth";
+import { UnauthorizedError } from "./shared/errors/unauthorized-error";
 
 export function buildApp(root: RootContainer) {
   const app = new OpenAPIHono<AppEnv>();
 
   app.use("*", inferdiHono({ container: root, key: "container" }));
+
+  app.onError((err, c) => {
+    if (err instanceof UnauthorizedError) {
+      return c.json({ message: err.message }, 401);
+    }
+
+    console.error(err);
+
+    return c.json({ message: "Internal Server Error." }, 500);
+  });
 
   app.get("/", (c) => c.json({ ok: true }));
 
@@ -22,6 +34,7 @@ export function buildApp(root: RootContainer) {
   });
 
   app.route("/", accountsRoutes);
+  app.route("/", authRoutes);
 
   app.doc("/openapi.json", {
     openapi: "3.0.0",

@@ -6,8 +6,17 @@ import { buildRootContainer, type RootContainer } from "./container";
 interface AppBindings {
   DB: D1Database;
 }
+
+interface CurrentUser {
+  userId: string;
+  restaurantId?: string;
+}
+
 export type AppEnv = InferdiHonoEnv<RootContainer, "container"> & {
   Bindings: AppBindings;
+  Variables: {
+    currentUser: CurrentUser | undefined;
+  };
 };
 
 let rootContainer: RootContainer;
