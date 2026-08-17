@@ -52,9 +52,9 @@ export interface OrderDetails {
   totalInCents: number;
   createdAt: string;
   customer: {
-    name: string;
+    fullname: string;
     phone: string | null;
-    email: string;
+    email: string | null;
   } | null;
   orderItems: Array<{
     id: string;

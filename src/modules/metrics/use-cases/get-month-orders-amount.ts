@@ -1,7 +1,7 @@
 import dayjs from "dayjs";
 import type { OrdersRepository } from "@/modules/orders";
 import { UnauthorizedError } from "@/shared/errors/unauthorized-error";
-import { calculatePercentageDiference } from "../services/calculate-percentage-diference";
+import { calculatePercentageDifference } from "../services/calculate-percentage-difference";
 
 interface GetMonthOrdersAmountParams {
   restaurantId?: string;
@@ -46,7 +46,7 @@ export class GetMonthOrdersAmountUseCase {
     const currentMonthOrdersAmount = monthCounts.get(currentMonthWithYear) || 0;
     const lastMonthOrdersAmount = monthCounts.get(lastMonthWithYear) || 0;
 
-    const diffFromLastMonth = calculatePercentageDiference({
+    const diffFromLastMonth = calculatePercentageDifference({
       currentValue: currentMonthOrdersAmount,
       lastValue: lastMonthOrdersAmount,
     });

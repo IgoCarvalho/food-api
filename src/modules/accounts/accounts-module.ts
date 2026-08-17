@@ -5,8 +5,8 @@ import type { UsersRepository } from "./repositories/users-repository";
 import { CreateAccountUseCase } from "./use-cases/create-account";
 import { GetProfileUseCase } from "./use-cases/get-profile";
 
-export type AccountsModuleIn = SharedModule;
-export type AccountsModuleOut = SpecMap<{
+type AccountsModuleIn = SharedModule;
+type AccountsModuleOut = SpecMap<{
   createAccountUseCase: CreateAccountUseCase;
   getProfileUseCase: GetProfileUseCase;
   usersRepository: UsersRepository;

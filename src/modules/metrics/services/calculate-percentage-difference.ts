@@ -1,12 +1,12 @@
-interface CalculatePercentageDiference {
+interface CalculatePercentageDifference {
   currentValue: number;
   lastValue: number;
 }
 
-export function calculatePercentageDiference({
+export function calculatePercentageDifference({
   currentValue,
   lastValue,
-}: CalculatePercentageDiference) {
+}: CalculatePercentageDifference) {
   const diffFromLastValue = currentValue - lastValue;
 
   const percentageDifference =

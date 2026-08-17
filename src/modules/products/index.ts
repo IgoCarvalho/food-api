@@ -1,3 +1,4 @@
+export { ProductsModule } from "./products-module";
 export type {
   PopularProduct,
   ProductRow,

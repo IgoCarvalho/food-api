@@ -1,7 +1,7 @@
 import dayjs from "dayjs";
 import type { OrdersRepository } from "@/modules/orders";
 import { UnauthorizedError } from "@/shared/errors/unauthorized-error";
-import { calculatePercentageDiference } from "../services/calculate-percentage-diference";
+import { calculatePercentageDifference } from "../services/calculate-percentage-difference";
 
 interface GetDayOrdersAmountParams {
   restaurantId?: string;
@@ -46,7 +46,7 @@ export class GetDayOrdersAmountUseCase {
     const todayOrdersAmount = dayCounts.get(todayFormattedDate) || 0;
     const yesterdayOrdersAmount = dayCounts.get(yesterdayFormattedDate) || 0;
 
-    const diffFromYesterday = calculatePercentageDiference({
+    const diffFromYesterday = calculatePercentageDifference({
       currentValue: todayOrdersAmount,
       lastValue: yesterdayOrdersAmount,
     });

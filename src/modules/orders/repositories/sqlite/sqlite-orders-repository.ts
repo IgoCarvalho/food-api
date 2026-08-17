@@ -1,5 +1,5 @@
 import { and, count, desc, eq, gte, like, lte, sql } from "drizzle-orm";
-import { db } from "@/shared/database/client";
+import type { AppDb } from "@/shared/database/client";
 import { orders } from "@/shared/database/schema/orders";
 import { users } from "@/shared/database/schema/users";
 import type {
@@ -13,11 +13,13 @@ import type {
 } from "../orders-repository";
 
 export class SqliteOrdersRepository implements OrdersRepository {
+  constructor(private readonly db: AppDb) {}
+
   async findById(
     orderId: string,
     restaurantId: string
   ): Promise<OrderRow | null> {
-    const order = await db.query.orders.findFirst({
+    const order = await this.db.query.orders.findFirst({
       where: (fields, { eq, and }) =>
         and(eq(fields.id, orderId), eq(fields.restaurantId, restaurantId)),
     });
@@ -30,7 +32,7 @@ export class SqliteOrdersRepository implements OrdersRepository {
     restaurantId: string,
     status: OrderStatus
   ): Promise<void> {
-    await db
+    await this.db
       .update(orders)
       .set({ status })
       .where(
@@ -43,13 +45,13 @@ export class SqliteOrdersRepository implements OrdersRepository {
     const itemsPerPage = 10;
     const pageIndex = (page - 1) * itemsPerPage;
 
-    const baseQuery = db
+    const baseQuery = this.db
       .select({
         orderId: orders.id,
         createdAt: orders.createdAt,
         status: orders.status,
         total: orders.totalInCents,
-        customerName: users.name,
+        customerName: users.fullname,
       })
       .from(orders)
       .innerJoin(users, eq(users.id, orders.customerId))
@@ -58,13 +60,13 @@ export class SqliteOrdersRepository implements OrdersRepository {
           eq(orders.restaurantId, restaurantId),
           orderId ? like(orders.id, `%${orderId}%`) : undefined,
           status ? eq(orders.status, status) : undefined,
-          customerName ? like(users.name, `%${customerName}%`) : undefined
+          customerName ? like(users.fullname, `%${customerName}%`) : undefined
         )
       );
 
     const [totalOrdersAmount, ordersResult] = await Promise.all([
-      db.select({ count: count() }).from(baseQuery.as("baseQuery")),
-      db
+      this.db.select({ count: count() }).from(baseQuery.as("baseQuery")),
+      this.db
         .select()
         .from(baseQuery.as("baseQuery"))
         .limit(itemsPerPage)
@@ -101,7 +103,7 @@ export class SqliteOrdersRepository implements OrdersRepository {
     orderId: string,
     restaurantId: string
   ): Promise<OrderDetails | null> {
-    const order = await db.query.orders.findFirst({
+    const order = await this.db.query.orders.findFirst({
       where: (fields, { eq, and }) =>
         and(eq(fields.id, orderId), eq(fields.restaurantId, restaurantId)),
       columns: {
@@ -113,7 +115,7 @@ export class SqliteOrdersRepository implements OrdersRepository {
       with: {
         customer: {
           columns: {
-            name: true,
+            fullname: true,
             phone: true,
             email: true,
           },
@@ -141,7 +143,7 @@ export class SqliteOrdersRepository implements OrdersRepository {
   async findByPeriod(params: FindOrdersByPeriodParams): Promise<OrderRow[]> {
     const { restaurantId, from, to, status } = params;
 
-    return await db
+    return await this.db
       .select()
       .from(orders)
       .where(

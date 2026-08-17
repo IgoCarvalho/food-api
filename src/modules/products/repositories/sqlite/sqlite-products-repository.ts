@@ -1,5 +1,5 @@
 import { and, desc, eq, ne, sum } from "drizzle-orm";
-import { db } from "@/shared/database/client";
+import type { AppDb } from "@/shared/database/client";
 import { orderItems } from "@/shared/database/schema/order-items";
 import { orders } from "@/shared/database/schema/orders";
 import { products } from "@/shared/database/schema/products";
@@ -10,8 +10,10 @@ import type {
 } from "../products-repository";
 
 export class SqliteProductsRepository implements ProductsRepository {
+  constructor(private readonly db: AppDb) {}
+
   async findManyByRestaurantId(restaurantId: string): Promise<ProductRow[]> {
-    return await db
+    return await this.db
       .select()
       .from(products)
       .where(eq(products.restaurantId, restaurantId));
@@ -20,7 +22,7 @@ export class SqliteProductsRepository implements ProductsRepository {
   async findPopularByRestaurantId(
     restaurantId: string
   ): Promise<PopularProduct[]> {
-    const popularProducts = await db
+    const popularProducts = await this.db
       .select({
         product: products.name,
         amount: sum(orderItems.quantity).mapWith(Number),

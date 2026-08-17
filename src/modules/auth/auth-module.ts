@@ -1,17 +1,14 @@
 import type { Module, SpecMap } from "@inferdi/inferdi";
-import type { AccountsModule } from "@/modules/accounts/accounts-module";
-import type { RestaurantsRepository } from "@/modules/restaurants";
-import { SqliteRestaurantsRepository } from "@/modules/restaurants/repositories/sqlite/sqlite-restaurants-repository";
+import type { RestaurantsModule } from "@/modules/restaurants";
 import type { SessionsRepository } from "./repositories/sessions-repository";
 import { SqliteSessionsRepository } from "./repositories/sqlite/sqlite-sessions-repository";
 import { LoginUseCase } from "./use-cases/login";
 import { RefreshSessionUseCase } from "./use-cases/refresh-session";
 import { SignOutUseCase } from "./use-cases/sign-out";
 
-export type AuthModuleIn = AccountsModule;
+type AuthModuleIn = RestaurantsModule;
 
-export type AuthModuleOut = SpecMap<{
-  restaurantsRepository: RestaurantsRepository;
+type AuthModuleOut = SpecMap<{
   sessionsRepository: SessionsRepository;
   loginUseCase: LoginUseCase;
   refreshSessionUseCase: RefreshSessionUseCase;
@@ -22,7 +19,6 @@ export type AuthModule = AuthModuleIn & AuthModuleOut;
 
 export const authModule: Module<AuthModuleIn, AuthModuleOut> = (c) =>
   c
-    .registerClass("restaurantsRepository", SqliteRestaurantsRepository, ["db"])
     .registerClass("sessionsRepository", SqliteSessionsRepository, ["db"])
     .registerClass("loginUseCase", LoginUseCase, [
       "usersRepository",

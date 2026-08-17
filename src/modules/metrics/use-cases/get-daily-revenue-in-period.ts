@@ -1,13 +1,12 @@
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import type { OrdersRepository } from "@/modules/orders";
-import { UnauthorizedError } from "@/shared/errors/unauthorized-error";
 import { InvalidPeriodError } from "../errors/invalid-period-error";
 
 dayjs.extend(utc);
 
 interface GetDailyRevenueInPeriodParams {
-  restaurantId?: string;
+  restaurantId: string;
   from?: string;
   to?: string;
 }
@@ -31,10 +30,6 @@ export class GetDailyRevenueInPeriodUseCase {
     from,
     to,
   }: GetDailyRevenueInPeriodParams): Promise<GetDailyRevenueInPeriodResult> {
-    if (!restaurantId) {
-      throw new UnauthorizedError();
-    }
-
     const startDate = from
       ? dayjs.utc(from)
       : dayjs().utc().subtract(7, "days");
