@@ -8,7 +8,7 @@ interface GetMonthRevenueParams {
 }
 
 interface GetMonthRevenueResult {
-  revenue: number;
+  amount: number;
   diffFromLastMonth: number;
 }
 
@@ -57,7 +57,7 @@ export class GetMonthRevenueUseCase {
     });
 
     return {
-      revenue: currentMonthRevenueValue,
+      amount: currentMonthRevenueValue,
       diffFromLastMonth: percentageDifference,
     };
   }

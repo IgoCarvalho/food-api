@@ -1,6 +1,6 @@
-import { createRoute, defineOpenAPIRoute, z } from "@hono/zod-openapi";
+import { createRoute, z } from "@hono/zod-openapi";
 import { setCookie } from "hono/cookie";
-import type { AppEnv } from "@/index";
+import { defineAppRoute } from "@/shared/utils/define-route";
 import {
   ACCESS_COOKIE_NAME,
   ACCESS_TOKEN_TTL_SECONDS,
@@ -30,7 +30,7 @@ const errorSchema = z
 
 const route = createRoute({
   method: "post",
-  path: "/auth/login",
+  path: "/login",
   tags: ["auth"],
   summary: "Authenticate with username and password",
   description:
@@ -59,7 +59,7 @@ const route = createRoute({
   },
 });
 
-export const login = defineOpenAPIRoute<typeof route, AppEnv>({
+export const login = defineAppRoute({
   route,
   handler: async (c) => {
     const loginUseCase = c.var.container.get("loginUseCase");

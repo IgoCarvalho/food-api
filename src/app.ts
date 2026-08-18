@@ -6,6 +6,7 @@ import type { AppEnv } from ".";
 import type { RootContainer } from "./container";
 import { accountsRoutes } from "./modules/accounts";
 import { authRoutes } from "./modules/auth";
+import { metricsRoutes } from "./modules/metrics";
 import { UnauthorizedError } from "./shared/errors/unauthorized-error";
 
 export function buildApp(root: RootContainer) {
@@ -34,7 +35,8 @@ export function buildApp(root: RootContainer) {
   });
 
   app.route("/", accountsRoutes);
-  app.route("/", authRoutes);
+  app.route("/auth", authRoutes);
+  app.route("/metrics", metricsRoutes);
 
   app.doc("/openapi.json", {
     openapi: "3.0.0",

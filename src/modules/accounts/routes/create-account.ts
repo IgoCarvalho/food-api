@@ -1,10 +1,5 @@
-import {
-  createRoute,
-  defineOpenAPIRoute,
-  type RouteConfigToEnv,
-  z,
-} from "@hono/zod-openapi";
-import type { AppEnv } from "@/index";
+import { createRoute, z } from "@hono/zod-openapi";
+import { defineAppRoute } from "@/shared/utils/define-route";
 
 const bodySchema = z
   .object({
@@ -62,10 +57,7 @@ const route = createRoute({
   },
 });
 
-export const createAccount = defineOpenAPIRoute<
-  typeof route,
-  AppEnv & RouteConfigToEnv<typeof route>
->({
+export const createAccount = defineAppRoute({
   route,
   handler: async (c) => {
     const createAccount = c.var.container.get("createAccountUseCase");
