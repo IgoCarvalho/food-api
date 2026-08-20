@@ -45,6 +45,7 @@ const route = createRoute({
   path: "/me",
   tags: ["accounts"],
   middleware: [requireAuth] as const,
+  security: [{ CookieAuth: [] }],
   summary: "Get current user profile",
   description:
     "Returns the profile of the authenticated user. Requires the httpOnly `auth` cookie.",

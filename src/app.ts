@@ -6,7 +6,10 @@ import type { AppEnv } from ".";
 import type { RootContainer } from "./container";
 import { accountsRoutes } from "./modules/accounts";
 import { authRoutes } from "./modules/auth";
+import { ACCESS_COOKIE_NAME } from "./modules/auth/constants";
 import { metricsRoutes } from "./modules/metrics";
+import { restaurantsRoutes } from "./modules/restaurants";
+import { RestaurantNotFoundError } from "./modules/restaurants/errors/restaurant-not-found-error";
 import { UnauthorizedError } from "./shared/errors/unauthorized-error";
 
 export function buildApp(root: RootContainer) {
@@ -17,6 +20,10 @@ export function buildApp(root: RootContainer) {
   app.onError((err, c) => {
     if (err instanceof UnauthorizedError) {
       return c.json({ message: err.message }, 401);
+    }
+
+    if (err instanceof RestaurantNotFoundError) {
+      return c.json({ message: err.message }, 404);
     }
 
     console.error(err);
@@ -37,6 +44,13 @@ export function buildApp(root: RootContainer) {
   app.route("/", accountsRoutes);
   app.route("/auth", authRoutes);
   app.route("/metrics", metricsRoutes);
+  app.route("/restaurants", restaurantsRoutes);
+
+  app.openAPIRegistry.registerComponent("securitySchemes", "CookieAuth", {
+    type: "apiKey",
+    in: "cookie",
+    name: ACCESS_COOKIE_NAME,
+  });
 
   app.doc("/openapi.json", {
     openapi: "3.0.0",

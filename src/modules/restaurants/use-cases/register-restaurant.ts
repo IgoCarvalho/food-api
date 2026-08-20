@@ -1,41 +1,27 @@
-import type { UsersRepository } from "@/modules/accounts";
 import type { RestaurantsRepository } from "../repositories/restaurants-repository";
 
 interface RegisterRestaurantParams {
+  managerId: string;
   restaurantName: string;
-  managerName: string;
-  email: string;
-  phone?: string;
+  description?: string;
 }
 
 export class RegisterRestaurantUseCase {
-  private readonly usersRepository: UsersRepository;
   private readonly restaurantsRepository: RestaurantsRepository;
 
-  constructor(
-    usersRepository: UsersRepository,
-    restaurantsRepository: RestaurantsRepository
-  ) {
-    this.usersRepository = usersRepository;
+  constructor(restaurantsRepository: RestaurantsRepository) {
     this.restaurantsRepository = restaurantsRepository;
   }
 
   async execute({
+    managerId,
     restaurantName,
-    managerName,
-    email,
-    phone,
+    description,
   }: RegisterRestaurantParams): Promise<void> {
-    const manager = await this.usersRepository.create({
-      name: managerName,
-      email,
-      phone,
-      role: "manager",
-    });
-
     await this.restaurantsRepository.create({
       name: restaurantName,
-      managerId: manager.id,
+      description,
+      managerId,
     });
   }
 }

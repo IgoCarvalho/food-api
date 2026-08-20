@@ -3,3 +3,5 @@ export {
   type RestaurantsModule,
   restaurantsModule,
 } from "./restaurants-module";
+
+export { routes as restaurantsRoutes } from "./routes";

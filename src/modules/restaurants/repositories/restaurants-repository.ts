@@ -1,7 +1,7 @@
 export interface RestaurantRow {
   id: string;
   name: string;
-  managerId: string | null;
+  managerId: string;
   description: string | null;
   createdAt: string;
   updatedAt: string;
@@ -9,7 +9,8 @@ export interface RestaurantRow {
 
 export interface CreateRestaurantData {
   name: string;
-  managerId?: string;
+  managerId: string;
+  description?: string;
 }
 
 export interface UpdateRestaurantData {

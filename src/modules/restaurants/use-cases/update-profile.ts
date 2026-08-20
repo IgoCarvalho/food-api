@@ -1,8 +1,7 @@
-import { UnauthorizedError } from "@/shared/errors/unauthorized-error";
 import type { RestaurantsRepository } from "../repositories/restaurants-repository";
 
 interface UpdateProfileParams {
-  restaurantId?: string;
+  restaurantId: string;
   name: string;
   description?: string;
 }
@@ -19,10 +18,6 @@ export class UpdateProfileUseCase {
     name,
     description,
   }: UpdateProfileParams): Promise<void> {
-    if (!restaurantId) {
-      throw new UnauthorizedError();
-    }
-
     await this.restaurantsRepository.update(restaurantId, {
       name,
       description,

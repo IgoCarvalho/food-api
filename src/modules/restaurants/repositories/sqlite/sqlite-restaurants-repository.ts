@@ -16,7 +16,14 @@ export class SqliteRestaurantsRepository implements RestaurantsRepository {
       where: (fields, { eq: equals }) => equals(fields.id, id),
     });
 
-    return restaurant ?? null;
+    if (!restaurant?.managerId) {
+      return null;
+    }
+
+    return {
+      ...restaurant,
+      managerId: restaurant.managerId,
+    };
   }
 
   async findByManagerId(managerId: string): Promise<RestaurantRow | null> {
@@ -24,7 +31,14 @@ export class SqliteRestaurantsRepository implements RestaurantsRepository {
       where: (fields, { eq: equals }) => equals(fields.managerId, managerId),
     });
 
-    return restaurant ?? null;
+    if (!restaurant?.managerId) {
+      return null;
+    }
+
+    return {
+      ...restaurant,
+      managerId: restaurant.managerId,
+    };
   }
 
   async create(data: CreateRestaurantData): Promise<RestaurantRow> {
@@ -33,11 +47,14 @@ export class SqliteRestaurantsRepository implements RestaurantsRepository {
       .values(data)
       .returning();
 
-    if (!restaurant) {
+    if (!restaurant?.managerId) {
       throw new Error("Failed to create restaurant.");
     }
 
-    return restaurant;
+    return {
+      ...restaurant,
+      managerId: restaurant.managerId,
+    };
   }
 
   async update(id: string, data: UpdateRestaurantData): Promise<void> {
