@@ -9,6 +9,8 @@ import { authRoutes } from "./modules/auth";
 import { ACCESS_COOKIE_NAME } from "./modules/auth/constants";
 import { metricsRoutes } from "./modules/metrics";
 import { restaurantsRoutes } from "./modules/restaurants";
+import { InvalidOpeningHoursError } from "./modules/restaurants/errors/invalid-opening-hours-error";
+import { RestaurantAlreadyExistsError } from "./modules/restaurants/errors/restaurant-already-exists-error";
 import { RestaurantNotFoundError } from "./modules/restaurants/errors/restaurant-not-found-error";
 import { UnauthorizedError } from "./shared/errors/unauthorized-error";
 
@@ -24,6 +26,14 @@ export function buildApp(root: RootContainer) {
 
     if (err instanceof RestaurantNotFoundError) {
       return c.json({ message: err.message }, 404);
+    }
+
+    if (err instanceof RestaurantAlreadyExistsError) {
+      return c.json({ message: err.message }, 409);
+    }
+
+    if (err instanceof InvalidOpeningHoursError) {
+      return c.json({ message: err.message }, 400);
     }
 
     console.error(err);

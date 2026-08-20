@@ -1,23 +1,7 @@
-import { createRoute, z } from "@hono/zod-openapi";
+import { createRoute } from "@hono/zod-openapi";
 import { managerOnly, requireAuth } from "@/modules/auth";
 import { defineAppRoute } from "@/shared/utils/define-route";
-
-const responseSchema = z
-  .object({
-    id: z.string(),
-    name: z.string(),
-    managerId: z.string(),
-    description: z.string().nullable(),
-    createdAt: z.string(),
-    updatedAt: z.string(),
-  })
-  .openapi("GetManagedRestaurantResponse");
-
-const errorSchema = z
-  .object({
-    message: z.string().openapi({ example: "Unauthorized." }),
-  })
-  .openapi("GetManagedRestaurantErrorResponse");
+import { errorSchema, managedRestaurantSchema } from "../schemas";
 
 const route = createRoute({
   method: "get",
@@ -32,7 +16,7 @@ const route = createRoute({
     200: {
       content: {
         "application/json": {
-          schema: responseSchema,
+          schema: managedRestaurantSchema,
         },
       },
       description: "Managed restaurant.",

@@ -32,7 +32,9 @@ export const restaurantsModule: Module<
       "restaurantsRepository",
     ])
     .registerClass("registerRestaurantUseCase", RegisterRestaurantUseCase, [
+      "usersRepository",
       "restaurantsRepository",
+      "hashGenerator",
     ])
     .registerClass("updateProfileUseCase", UpdateProfileUseCase, [
       "restaurantsRepository",

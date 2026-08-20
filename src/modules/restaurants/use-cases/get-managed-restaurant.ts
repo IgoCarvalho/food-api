@@ -1,5 +1,6 @@
 import { RestaurantNotFoundError } from "../errors/restaurant-not-found-error";
 import type { RestaurantsRepository } from "../repositories/restaurants-repository";
+import { OpeningHours } from "../services/opening-hours";
 
 interface GetManagedRestaurantParams {
   restaurantId: string;
@@ -20,6 +21,10 @@ export class GetManagedRestaurantUseCase {
       throw new RestaurantNotFoundError();
     }
 
-    return managedRestaurant;
+    return {
+      ...managedRestaurant,
+      openingHours:
+        OpeningHours.parse(managedRestaurant.openingHours)?.toJSON() ?? null,
+    };
   }
 }

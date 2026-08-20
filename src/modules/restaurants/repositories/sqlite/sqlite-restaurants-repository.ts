@@ -58,6 +58,9 @@ export class SqliteRestaurantsRepository implements RestaurantsRepository {
   }
 
   async update(id: string, data: UpdateRestaurantData): Promise<void> {
-    await this.db.update(restaurants).set(data).where(eq(restaurants.id, id));
+    await this.db
+      .update(restaurants)
+      .set({ ...data, updatedAt: new Date().toISOString() })
+      .where(eq(restaurants.id, id));
   }
 }

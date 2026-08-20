@@ -7,6 +7,8 @@ import {
   REFRESH_TOKEN_TTL_SECONDS,
 } from "@/modules/auth/constants";
 import { defineAppRoute } from "@/shared/utils/define-route";
+import { cuisineTypes } from "../cuisine-types";
+import { errorSchema, openingHoursSchema } from "../schemas";
 
 const bodySchema = z
   .object({
@@ -31,16 +33,45 @@ const bodySchema = z
       description: "Restaurant description.",
       example: "A food store",
     }),
+    avatarUrl: z.string().url().optional().openapi({
+      description: "Restaurant logo URL.",
+      example: "https://example.com/logo.png",
+    }),
+    coverImageUrl: z.string().url().optional().openapi({
+      description: "Restaurant cover/banner URL.",
+      example: "https://example.com/cover.png",
+    }),
+    phone: z.string().optional().openapi({
+      description: "Restaurant contact phone.",
+      example: "+5511999999999",
+    }),
+    address: z.string().optional().openapi({
+      description: "Restaurant address.",
+      example: "Av. Paulista, 1000 - São Paulo",
+    }),
+    cuisineType: z.enum(cuisineTypes).optional().openapi({
+      description: "Restaurant cuisine type.",
+      example: "pizza",
+    }),
+    deliveryFee: z.number().int().nonnegative().optional().openapi({
+      description: "Delivery fee in cents.",
+      example: 500,
+    }),
+    minimumOrder: z.number().int().nonnegative().optional().openapi({
+      description: "Minimum order value in cents.",
+      example: 2000,
+    }),
+    deliveryTimeMinutes: z.number().int().positive().optional().openapi({
+      description: "Estimated delivery time in minutes.",
+      example: 40,
+    }),
+    active: z.boolean().optional().openapi({
+      description: "Whether the restaurant accepts orders.",
+      example: true,
+    }),
+    openingHours: openingHoursSchema.optional(),
   })
   .openapi("RegisterRestaurant");
-
-const errorSchema = z
-  .object({
-    message: z.string().openapi({
-      example: "Username already in use.",
-    }),
-  })
-  .openapi("RegisterRestaurantErrorResponse");
 
 const route = createRoute({
   method: "post",
@@ -70,6 +101,12 @@ const route = createRoute({
         "application/json": { schema: errorSchema },
       },
     },
+    409: {
+      description: "The user already has a restaurant.",
+      content: {
+        "application/json": { schema: errorSchema },
+      },
+    },
   },
 });
 
@@ -78,22 +115,41 @@ export const registerRestaurantRoute = defineAppRoute({
   handler: async (c) => {
     const registerRestaurant = c.var.container.get("registerRestaurantUseCase");
     const loginUseCase = c.var.container.get("loginUseCase");
-    const createAccount = c.var.container.get("createAccountUseCase");
 
-    const { fullname, username, password, restaurantName, description } =
-      c.req.valid("json");
-
-    const { user } = await createAccount.execute({
+    const {
       fullname,
       username,
       password,
-      role: "manager",
-    });
-
-    await registerRestaurant.execute({
       restaurantName,
       description,
-      managerId: user.id,
+      avatarUrl,
+      coverImageUrl,
+      phone,
+      address,
+      cuisineType,
+      deliveryFee,
+      minimumOrder,
+      deliveryTimeMinutes,
+      active,
+      openingHours,
+    } = c.req.valid("json");
+
+    await registerRestaurant.execute({
+      fullname,
+      username,
+      password,
+      restaurantName,
+      description,
+      avatarUrl,
+      coverImageUrl,
+      phone,
+      address,
+      cuisineType,
+      deliveryFee,
+      minimumOrder,
+      deliveryTimeMinutes,
+      active,
+      openingHours,
     });
 
     const { accessToken, refreshToken } = await loginUseCase.execute({

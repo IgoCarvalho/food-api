@@ -1,21 +1,6 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { defineAppRoute } from "@/shared/utils/define-route";
-
-const responseSchema = z
-  .object({
-    id: z.string(),
-    name: z.string(),
-    description: z.string().nullable(),
-    createdAt: z.string(),
-    updatedAt: z.string(),
-  })
-  .openapi("GetRestaurantResponse");
-
-const errorSchema = z
-  .object({
-    message: z.string().openapi({ example: "Restaurant not found." }),
-  })
-  .openapi("GetRestaurantErrorResponse");
+import { errorSchema, publicRestaurantSchema } from "../schemas";
 
 const route = createRoute({
   method: "get",
@@ -36,7 +21,7 @@ const route = createRoute({
     200: {
       content: {
         "application/json": {
-          schema: responseSchema,
+          schema: publicRestaurantSchema,
         },
       },
       description: "Public restaurant data.",
