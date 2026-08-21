@@ -8,6 +8,12 @@ import { accountsRoutes } from "./modules/accounts";
 import { authRoutes } from "./modules/auth";
 import { ACCESS_COOKIE_NAME } from "./modules/auth/constants";
 import { metricsRoutes } from "./modules/metrics";
+import { ordersRoutes } from "./modules/orders";
+import { OrderNotCancellableError } from "./modules/orders/errors/order-not-cancellable-error";
+import { OrderNotDeliveringError } from "./modules/orders/errors/order-not-delivering-error";
+import { OrderNotFoundError } from "./modules/orders/errors/order-not-found-error";
+import { OrderNotPendingError } from "./modules/orders/errors/order-not-pending-error";
+import { OrderNotProcessingError } from "./modules/orders/errors/order-not-processing-error";
 import { restaurantsRoutes } from "./modules/restaurants";
 import { InvalidOpeningHoursError } from "./modules/restaurants/errors/invalid-opening-hours-error";
 import { RestaurantAlreadyExistsError } from "./modules/restaurants/errors/restaurant-already-exists-error";
@@ -36,6 +42,19 @@ export function buildApp(root: RootContainer) {
       return c.json({ message: err.message }, 400);
     }
 
+    if (err instanceof OrderNotFoundError) {
+      return c.json({ message: err.message }, 404);
+    }
+
+    if (
+      err instanceof OrderNotPendingError ||
+      err instanceof OrderNotProcessingError ||
+      err instanceof OrderNotDeliveringError ||
+      err instanceof OrderNotCancellableError
+    ) {
+      return c.json({ message: err.message }, 400);
+    }
+
     console.error(err);
 
     return c.json({ message: "Internal Server Error." }, 500);
@@ -54,6 +73,7 @@ export function buildApp(root: RootContainer) {
   app.route("/", accountsRoutes);
   app.route("/auth", authRoutes);
   app.route("/metrics", metricsRoutes);
+  app.route("/orders", ordersRoutes);
   app.route("/restaurants", restaurantsRoutes);
 
   app.openAPIRegistry.registerComponent("securitySchemes", "CookieAuth", {

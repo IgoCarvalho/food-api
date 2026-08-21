@@ -1,34 +1,56 @@
-import Elysia, { t } from "elysia";
-import { authPlugin } from "@/modules/auth";
-import { OrderNotFoundError } from "../errors/order-not-found-error";
-import { OrderNotPendingError } from "../errors/order-not-pending-error";
-import type { ApproveOrderUseCase } from "../use-cases/approve-order";
+import { createRoute } from "@hono/zod-openapi";
+import { managerOnly, requireAuth } from "@/modules/auth";
+import { defineAppRoute } from "@/shared/utils/define-route";
+import { errorSchema, orderIdParamsSchema } from "../schemas";
 
-const paramsSchema = t.Object({
-  orderId: t.String(),
+const route = createRoute({
+  method: "patch",
+  path: "/:orderId/approve",
+  tags: ["Orders"],
+  summary: "Approve order",
+  description:
+    "Approves a pending order of the manager's restaurant, moving it to processing.",
+  operationId: "approveOrder",
+  middleware: [requireAuth, managerOnly] as const,
+  security: [{ CookieAuth: [] }],
+  request: {
+    params: orderIdParamsSchema,
+  },
+  responses: {
+    204: {
+      description: "Order approved.",
+    },
+    400: {
+      description: "You can only approve pending orders.",
+      content: {
+        "application/json": { schema: errorSchema },
+      },
+    },
+    404: {
+      description: "Order not found.",
+      content: {
+        "application/json": { schema: errorSchema },
+      },
+    },
+    401: {
+      description: "Missing or invalid `auth` cookie.",
+      content: {
+        "application/json": { schema: errorSchema },
+      },
+    },
+  },
 });
 
-export const approveOrderRoute = (approveOrder: ApproveOrderUseCase) =>
-  new Elysia()
-    .use(authPlugin)
-    .onError({ as: "scoped" }, ({ error, status }) => {
-      if (error instanceof OrderNotFoundError) {
-        return status(404, error.message);
-      }
+export const approveOrderRoute = defineAppRoute({
+  route,
+  handler: async (c) => {
+    const approveOrder = c.var.container.get("approveOrderUseCase");
 
-      if (error instanceof OrderNotPendingError) {
-        return status(400, error.message);
-      }
-    })
-    .patch(
-      "/orders/:orderId/approve",
-      async ({ getCurrentUser, params }) => {
-        const { orderId } = params;
-        const { restaurantId } = await getCurrentUser();
+    const { orderId } = c.req.valid("param");
+    const { restaurantId } = c.var.user;
 
-        await approveOrder.execute({ orderId, restaurantId });
-      },
-      {
-        params: paramsSchema,
-      }
-    );
+    await approveOrder.execute({ orderId, restaurantId });
+
+    return c.body(null, 204);
+  },
+});

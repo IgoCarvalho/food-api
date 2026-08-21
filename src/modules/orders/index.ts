@@ -9,3 +9,4 @@ export type {
   OrderStatus,
   OrdersRepository,
 } from "./repositories/orders-repository";
+export { routes as ordersRoutes } from "./routes";

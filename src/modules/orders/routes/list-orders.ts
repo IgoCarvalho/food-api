@@ -1,29 +1,56 @@
-import Elysia, { t } from "elysia";
-import { authPlugin } from "@/modules/auth";
-import { orderStatus } from "@/shared/database/schema/orders";
-import type { ListOrdersUseCase } from "../use-cases/list-orders";
+import { createRoute } from "@hono/zod-openapi";
+import { managerOnly, requireAuth } from "@/modules/auth";
+import { defineAppRoute } from "@/shared/utils/define-route";
+import {
+  errorSchema,
+  listOrdersQuerySchema,
+  listOrdersResponseSchema,
+} from "../schemas";
 
-const querySchema = t.Partial(
-  t.Object({
-    customerName: t.String(),
-    orderId: t.String(),
-    status: t.UnionEnum(orderStatus, { default: undefined }),
-    page: t.Numeric({ minimum: 1, default: 1 }),
-  })
-);
-
-export const listOrdersRoute = (listOrders: ListOrdersUseCase) =>
-  new Elysia().use(authPlugin).get(
-    "/orders",
-    async ({ getCurrentUser, query }) => {
-      const { restaurantId } = await getCurrentUser();
-
-      return listOrders.execute({
-        restaurantId,
-        ...query,
-      });
+const route = createRoute({
+  method: "get",
+  path: "/",
+  tags: ["Orders"],
+  summary: "List orders",
+  description:
+    "Returns a paginated list of the manager's restaurant orders, sorted by status and creation date. Supports filters by customer name, order id and status.",
+  operationId: "listOrders",
+  middleware: [requireAuth, managerOnly] as const,
+  security: [{ CookieAuth: [] }],
+  request: {
+    query: listOrdersQuerySchema,
+  },
+  responses: {
+    200: {
+      content: {
+        "application/json": {
+          schema: listOrdersResponseSchema,
+        },
+      },
+      description: "Paginated list of orders.",
     },
-    {
-      query: querySchema,
-    }
-  );
+    401: {
+      description: "Missing or invalid `auth` cookie.",
+      content: {
+        "application/json": { schema: errorSchema },
+      },
+    },
+  },
+});
+
+export const listOrdersRoute = defineAppRoute({
+  route,
+  handler: async (c) => {
+    const listOrders = c.var.container.get("listOrdersUseCase");
+
+    const query = c.req.valid("query");
+    const { restaurantId } = c.var.user;
+
+    const result = await listOrders.execute({
+      restaurantId,
+      ...query,
+    });
+
+    return c.json(result, 200);
+  },
+});

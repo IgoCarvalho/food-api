@@ -1,34 +1,56 @@
-import Elysia, { t } from "elysia";
-import { authPlugin } from "@/modules/auth";
-import { OrderNotCancellableError } from "../errors/order-not-cancellable-error";
-import { OrderNotFoundError } from "../errors/order-not-found-error";
-import type { CancelOrderUseCase } from "../use-cases/cancel-order";
+import { createRoute } from "@hono/zod-openapi";
+import { managerOnly, requireAuth } from "@/modules/auth";
+import { defineAppRoute } from "@/shared/utils/define-route";
+import { errorSchema, orderIdParamsSchema } from "../schemas";
 
-const paramsSchema = t.Object({
-  orderId: t.String(),
+const route = createRoute({
+  method: "patch",
+  path: "/:orderId/cancel",
+  tags: ["Orders"],
+  summary: "Cancel order",
+  description:
+    "Cancels a pending or processing order of the manager's restaurant.",
+  operationId: "cancelOrder",
+  middleware: [requireAuth, managerOnly] as const,
+  security: [{ CookieAuth: [] }],
+  request: {
+    params: orderIdParamsSchema,
+  },
+  responses: {
+    204: {
+      description: "Order canceled.",
+    },
+    400: {
+      description: "You can only cancel pending or processing orders.",
+      content: {
+        "application/json": { schema: errorSchema },
+      },
+    },
+    404: {
+      description: "Order not found.",
+      content: {
+        "application/json": { schema: errorSchema },
+      },
+    },
+    401: {
+      description: "Missing or invalid `auth` cookie.",
+      content: {
+        "application/json": { schema: errorSchema },
+      },
+    },
+  },
 });
 
-export const cancelOrderRoute = (cancelOrder: CancelOrderUseCase) =>
-  new Elysia()
-    .use(authPlugin)
-    .onError({ as: "scoped" }, ({ error, status }) => {
-      if (error instanceof OrderNotFoundError) {
-        return status(404, error.message);
-      }
+export const cancelOrderRoute = defineAppRoute({
+  route,
+  handler: async (c) => {
+    const cancelOrder = c.var.container.get("cancelOrderUseCase");
 
-      if (error instanceof OrderNotCancellableError) {
-        return status(400, error.message);
-      }
-    })
-    .patch(
-      "/orders/:orderId/cancel",
-      async ({ getCurrentUser, params }) => {
-        const { orderId } = params;
-        const { restaurantId } = await getCurrentUser();
+    const { orderId } = c.req.valid("param");
+    const { restaurantId } = c.var.user;
 
-        await cancelOrder.execute({ orderId, restaurantId });
-      },
-      {
-        params: paramsSchema,
-      }
-    );
+    await cancelOrder.execute({ orderId, restaurantId });
+
+    return c.body(null, 204);
+  },
+});
