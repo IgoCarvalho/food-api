@@ -11,6 +11,9 @@ export const products = sqliteTable("products", {
   name: text().notNull(),
   description: text(),
   priceInCents: integer().notNull(),
+  imageUrl: text(),
+  category: text(),
+  active: integer({ mode: "boolean" }).notNull().default(true),
   restaurantId: text()
     .notNull()
     .references(() => restaurants.id, {

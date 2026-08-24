@@ -10,6 +10,7 @@ import { authRoutes } from "./modules/auth";
 import { ACCESS_COOKIE_NAME } from "./modules/auth/constants";
 import { metricsRoutes } from "./modules/metrics";
 import { ordersRoutes } from "./modules/orders";
+import { productsRoutes } from "./modules/products";
 import { restaurantsRoutes } from "./modules/restaurants";
 
 export function buildApp(root: RootContainer) {
@@ -33,6 +34,7 @@ export function buildApp(root: RootContainer) {
   app.route("/auth", authRoutes);
   app.route("/metrics", metricsRoutes);
   app.route("/orders", ordersRoutes);
+  app.route("/products", productsRoutes);
   app.route("/restaurants", restaurantsRoutes);
 
   app.openAPIRegistry.registerComponent("securitySchemes", "CookieAuth", {

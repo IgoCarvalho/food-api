@@ -1,10 +1,10 @@
 import type { D1Database } from "@cloudflare/workers-types";
 import { Container } from "@inferdi/inferdi";
 import { accountsModule } from "./modules/accounts";
-import { authModule } from "./modules/auth/auth-module";
-import { metricsModule } from "./modules/metrics/metrics-module";
+import { authModule } from "./modules/auth";
+import { metricsModule } from "./modules/metrics";
 import { ordersModule } from "./modules/orders";
-import { productsModule } from "./modules/products/products-module";
+import { productsModule } from "./modules/products";
 import { restaurantsModule } from "./modules/restaurants";
 import { buildSharedModule } from "./shared/shared-module";
 
