@@ -6,6 +6,7 @@ import { OrderNotDeliveringError } from "@/modules/orders/errors/order-not-deliv
 import { OrderNotFoundError } from "@/modules/orders/errors/order-not-found-error";
 import { OrderNotPendingError } from "@/modules/orders/errors/order-not-pending-error";
 import { OrderNotProcessingError } from "@/modules/orders/errors/order-not-processing-error";
+import { ProductNotAvailableError } from "@/modules/orders/errors/product-not-available-error";
 import { ProductNotFoundError } from "@/modules/products/errors/product-not-found-error";
 import { InvalidOpeningHoursError } from "@/modules/restaurants/errors/invalid-opening-hours-error";
 import { RestaurantAlreadyExistsError } from "@/modules/restaurants/errors/restaurant-already-exists-error";
@@ -30,6 +31,7 @@ const errorStatusMappings: ErrorStatusMapping[] = [
   { errorType: OrderNotDeliveringError, status: 400 },
   { errorType: OrderNotCancellableError, status: 400 },
   { errorType: ProductNotFoundError, status: 404 },
+  { errorType: ProductNotAvailableError, status: 400 },
 ];
 
 export const errorHandler: ErrorHandler<AppEnv> = (err, c) => {

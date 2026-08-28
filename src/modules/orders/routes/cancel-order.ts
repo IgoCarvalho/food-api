@@ -1,5 +1,5 @@
 import { createRoute } from "@hono/zod-openapi";
-import { managerOnly, requireAuth } from "@/modules/auth";
+import { requireAuth } from "@/modules/auth";
 import { defineAppRoute } from "@/shared/utils/define-route";
 import { errorSchema, orderIdParamsSchema } from "../schemas";
 
@@ -9,9 +9,9 @@ const route = createRoute({
   tags: ["Orders"],
   summary: "Cancel order",
   description:
-    "Cancels a pending or processing order of the manager's restaurant.",
+    "Managers cancel a pending or processing order of their restaurant; customers cancel their own pending order.",
   operationId: "cancelOrder",
-  middleware: [requireAuth, managerOnly] as const,
+  middleware: [requireAuth] as const,
   security: [{ CookieAuth: [] }],
   request: {
     params: orderIdParamsSchema,
@@ -21,7 +21,7 @@ const route = createRoute({
       description: "Order canceled.",
     },
     400: {
-      description: "You can only cancel pending or processing orders.",
+      description: "The order cannot be canceled in its current status.",
       content: {
         "application/json": { schema: errorSchema },
       },
@@ -47,9 +47,9 @@ export const cancelOrderRoute = defineAppRoute({
     const cancelOrder = c.var.container.get("cancelOrderUseCase");
 
     const { orderId } = c.req.valid("param");
-    const { restaurantId } = c.var.user;
+    const { userId, restaurantId } = c.var.user;
 
-    await cancelOrder.execute({ orderId, restaurantId });
+    await cancelOrder.execute({ orderId, userId, restaurantId });
 
     return c.body(null, 204);
   },

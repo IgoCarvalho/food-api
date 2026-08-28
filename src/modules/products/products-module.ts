@@ -1,20 +1,22 @@
 import type { Module, SpecMap } from "@inferdi/inferdi";
-import type { OrdersModule } from "../orders";
+import type { AuthModule } from "@/modules/auth";
 import type { ProductsRepository } from "./repositories/products-repository";
 import { SqliteProductsRepository } from "./repositories/sqlite/sqlite-products-repository";
 import { CreateProductUseCase } from "./use-cases/create-product";
 import { DeleteProductUseCase } from "./use-cases/delete-product";
 import { GetProductUseCase } from "./use-cases/get-product";
+import { GetRestaurantMenuUseCase } from "./use-cases/get-restaurant-menu";
 import { ListProductsUseCase } from "./use-cases/list-products";
 import { UpdateProductUseCase } from "./use-cases/update-product";
 
-type ProductsModuleIn = OrdersModule;
+type ProductsModuleIn = AuthModule;
 
 type ProductsModuleOut = SpecMap<{
   productsRepository: ProductsRepository;
   createProductUseCase: CreateProductUseCase;
   deleteProductUseCase: DeleteProductUseCase;
   getProductUseCase: GetProductUseCase;
+  getRestaurantMenuUseCase: GetRestaurantMenuUseCase;
   listProductsUseCase: ListProductsUseCase;
   updateProductUseCase: UpdateProductUseCase;
 }>;
@@ -34,6 +36,10 @@ export const productsModule: Module<ProductsModuleIn, ProductsModuleOut> = (
     ])
     .registerClass("getProductUseCase", GetProductUseCase, [
       "productsRepository",
+    ])
+    .registerClass("getRestaurantMenuUseCase", GetRestaurantMenuUseCase, [
+      "productsRepository",
+      "restaurantsRepository",
     ])
     .registerClass("listProductsUseCase", ListProductsUseCase, [
       "productsRepository",

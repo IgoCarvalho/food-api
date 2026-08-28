@@ -130,6 +130,18 @@ export const orderDetailsSchema = z
       description: "Order total in cents.",
       example: 4500,
     }),
+    deliveryAddress: z.string().nullable().openapi({
+      description: "Delivery address.",
+      example: "Av. Paulista, 1000 - São Paulo",
+    }),
+    notes: z.string().nullable().openapi({
+      description: "Optional order notes.",
+      example: "Sem cebola, por favor.",
+    }),
+    paymentMethod: z.string().nullable().openapi({
+      description: "Payment method.",
+      example: "card",
+    }),
     createdAt: z.string().openapi({
       example: "2026-08-12T12:00:00.000Z",
     }),
@@ -143,6 +155,94 @@ export const getOrderDetailsResponseSchema = z
     order: orderDetailsSchema,
   })
   .openapi("GetOrderDetailsResponse");
+
+export const createOrderBodySchema = z
+  .object({
+    restaurantId: z.string().openapi({
+      description: "Restaurant identifier.",
+      example: "cm5x2e1qk0000n8f5q3z1x2y4",
+    }),
+    deliveryAddress: z.string().optional().openapi({
+      description: "Delivery address.",
+      example: "Av. Paulista, 1000 - São Paulo",
+    }),
+    notes: z.string().optional().openapi({
+      description: "Optional order notes.",
+      example: "Sem cebola, por favor.",
+    }),
+    paymentMethod: z.string().optional().openapi({
+      description: "Payment method.",
+      example: "card",
+    }),
+    items: z
+      .array(
+        z.object({
+          productId: z.string().openapi({
+            description: "Product identifier.",
+            example: "cm5x2e1qk0000n8f5q3z1x2y4",
+          }),
+          quantity: z.number().int().positive().openapi({
+            description: "Quantity of the product.",
+            example: 2,
+          }),
+        })
+      )
+      .min(1)
+      .openapi({
+        description: "Order items.",
+      }),
+  })
+  .openapi("CreateOrderBody");
+
+export const createdOrderSchema = z
+  .object({
+    id: z.string().openapi({
+      description: "Order identifier.",
+      example: "cm5x2e1qk0000n8f5q3z1x2y4",
+    }),
+    status: orderStatusSchema,
+    totalInCents: z.number().int().openapi({
+      description: "Order total in cents (items + delivery fee).",
+      example: 4500,
+    }),
+    createdAt: z.string().openapi({
+      example: "2026-08-12T12:00:00.000Z",
+    }),
+  })
+  .openapi("CreatedOrder");
+
+export const createOrderResponseSchema = z
+  .object({
+    order: createdOrderSchema,
+  })
+  .openapi("CreateOrderResponse");
+
+export const myOrderListItemSchema = z
+  .object({
+    orderId: z.string().openapi({
+      description: "Order identifier.",
+      example: "cm5x2e1qk0000n8f5q3z1x2y4",
+    }),
+    status: orderStatusSchema,
+    totalInCents: z.number().int().openapi({
+      description: "Order total in cents.",
+      example: 4500,
+    }),
+    createdAt: z.string().openapi({
+      example: "2026-08-12T12:00:00.000Z",
+    }),
+    restaurantName: z.string().openapi({
+      description: "Restaurant name.",
+      example: "Food Store",
+    }),
+  })
+  .openapi("MyOrderListItem");
+
+export const myOrdersResponseSchema = z
+  .object({
+    orders: z.array(myOrderListItemSchema),
+  })
+  .openapi("MyOrdersResponse");
 
 export const errorSchema = z
   .object({

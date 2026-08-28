@@ -5,6 +5,7 @@ import type { OrdersRepository } from "../repositories/orders-repository";
 
 interface CancelOrderParams {
   orderId: string;
+  userId: string;
   restaurantId?: string;
 }
 
@@ -15,11 +16,26 @@ export class CancelOrderUseCase {
     this.ordersRepository = ordersRepository;
   }
 
-  async execute({ orderId, restaurantId }: CancelOrderParams): Promise<void> {
+  async execute({
+    orderId,
+    userId,
+    restaurantId,
+  }: CancelOrderParams): Promise<void> {
     if (!restaurantId) {
-      throw new UnauthorizedError();
+      await this.cancelCustomerOrder({ orderId, userId });
+      return;
     }
 
+    await this.cancelManagerOrder({ orderId, restaurantId });
+  }
+
+  private async cancelManagerOrder({
+    orderId,
+    restaurantId,
+  }: {
+    orderId: string;
+    restaurantId: string;
+  }): Promise<void> {
     const order = await this.ordersRepository.findById(orderId, restaurantId);
 
     if (!order) {
@@ -33,5 +49,36 @@ export class CancelOrderUseCase {
     }
 
     await this.ordersRepository.updateStatus(orderId, restaurantId, "canceled");
+  }
+
+  private async cancelCustomerOrder({
+    orderId,
+    userId,
+  }: {
+    orderId: string;
+    userId: string;
+  }): Promise<void> {
+    if (!userId) {
+      throw new UnauthorizedError();
+    }
+
+    const order = await this.ordersRepository.findByIdAndCustomerId(
+      orderId,
+      userId
+    );
+
+    if (!order) {
+      throw new OrderNotFoundError();
+    }
+
+    if (order.status !== "pending") {
+      throw new OrderNotCancellableError();
+    }
+
+    await this.ordersRepository.updateStatusByCustomer(
+      orderId,
+      userId,
+      "canceled"
+    );
   }
 }

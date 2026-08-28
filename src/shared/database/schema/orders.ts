@@ -26,6 +26,9 @@ export const orders = sqliteTable("orders", {
 
   status: text({ enum: orderStatus }).notNull().default("pending"),
   totalInCents: integer().notNull(),
+  deliveryAddress: text(),
+  notes: text(),
+  paymentMethod: text(),
   createdAt: text().notNull().default(sql`(datetime('now'))`),
   updatedAt: text().notNull().default(sql`(datetime('now'))`),
 });

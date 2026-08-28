@@ -1,5 +1,5 @@
 import type { Module, SpecMap } from "@inferdi/inferdi";
-import type { ProductsModule } from "../products";
+import type { OrdersModule } from "../orders";
 import { GetDailyRevenueInPeriodUseCase } from "./use-cases/get-daily-revenue-in-period";
 import { GetDayOrdersAmountUseCase } from "./use-cases/get-day-orders-amount";
 import { GetMonthCanceledOrdersAmountUseCase } from "./use-cases/get-month-canceled-orders-amount";
@@ -7,7 +7,7 @@ import { GetMonthOrdersAmountUseCase } from "./use-cases/get-month-orders-amount
 import { GetMonthRevenueUseCase } from "./use-cases/get-month-revenue";
 import { GetPopularProductsUseCase } from "./use-cases/get-popular-products";
 
-type MetricsModuleIn = ProductsModule;
+type MetricsModuleIn = OrdersModule;
 
 type MetricsModuleOut = SpecMap<{
   getDailyRevenueInPeriodUseCase: GetDailyRevenueInPeriodUseCase;

@@ -38,6 +38,7 @@ export interface PopularProduct {
 export interface ProductsRepository {
   findById(id: string, restaurantId: string): Promise<ProductRow | null>;
   findManyByRestaurantId(restaurantId: string): Promise<ProductRow[]>;
+  findActiveByRestaurantId(restaurantId: string): Promise<ProductRow[]>;
   findPopularByRestaurantId(restaurantId: string): Promise<PopularProduct[]>;
   create(data: CreateProductData): Promise<ProductRow>;
   update(id: string, data: UpdateProductData): Promise<void>;

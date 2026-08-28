@@ -20,8 +20,8 @@ export function buildRootContainer(env: Env) {
     .use(accountsModule)
     .use(restaurantsModule)
     .use(authModule)
-    .use(ordersModule)
     .use(productsModule)
+    .use(ordersModule)
     .use(metricsModule);
 }
 

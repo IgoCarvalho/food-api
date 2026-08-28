@@ -1,11 +1,16 @@
+import { createId } from "@paralleldrive/cuid2";
 import { and, count, desc, eq, gte, like, lte, sql } from "drizzle-orm";
 import type { AppDb } from "@/shared/database/client";
+import { orderItems } from "@/shared/database/schema/order-items";
 import { orders } from "@/shared/database/schema/orders";
+import { restaurants } from "@/shared/database/schema/restaurants";
 import { users } from "@/shared/database/schema/users";
 import type {
+  CreateOrderData,
   FindOrdersByPeriodParams,
   ListOrdersParams,
   ListOrdersResult,
+  MyOrderListItem,
   OrderDetails,
   OrderRow,
   OrderStatus,
@@ -27,6 +32,18 @@ export class SqliteOrdersRepository implements OrdersRepository {
     return order ?? null;
   }
 
+  async findByIdAndCustomerId(
+    orderId: string,
+    customerId: string
+  ): Promise<OrderRow | null> {
+    const order = await this.db.query.orders.findFirst({
+      where: (fields, { eq, and }) =>
+        and(eq(fields.id, orderId), eq(fields.customerId, customerId)),
+    });
+
+    return order ?? null;
+  }
+
   async updateStatus(
     orderId: string,
     restaurantId: string,
@@ -38,6 +55,17 @@ export class SqliteOrdersRepository implements OrdersRepository {
       .where(
         and(eq(orders.id, orderId), eq(orders.restaurantId, restaurantId))
       );
+  }
+
+  async updateStatusByCustomer(
+    orderId: string,
+    customerId: string,
+    status: OrderStatus
+  ): Promise<void> {
+    await this.db
+      .update(orders)
+      .set({ status })
+      .where(and(eq(orders.id, orderId), eq(orders.customerId, customerId)));
   }
 
   async list(params: ListOrdersParams): Promise<ListOrdersResult> {
@@ -110,6 +138,9 @@ export class SqliteOrdersRepository implements OrdersRepository {
         id: true,
         status: true,
         totalInCents: true,
+        deliveryAddress: true,
+        notes: true,
+        paymentMethod: true,
         createdAt: true,
       },
       with: {
@@ -154,5 +185,64 @@ export class SqliteOrdersRepository implements OrdersRepository {
           status ? eq(orders.status, status) : undefined
         )
       );
+  }
+
+  async findManyByCustomerId(customerId: string): Promise<MyOrderListItem[]> {
+    return await this.db
+      .select({
+        orderId: orders.id,
+        status: orders.status,
+        totalInCents: orders.totalInCents,
+        createdAt: orders.createdAt,
+        restaurantName: restaurants.name,
+      })
+      .from(orders)
+      .innerJoin(restaurants, eq(orders.restaurantId, restaurants.id))
+      .where(eq(orders.customerId, customerId))
+      .orderBy(desc(orders.createdAt));
+  }
+
+  async create(data: CreateOrderData): Promise<OrderRow> {
+    const {
+      customerId,
+      restaurantId,
+      totalInCents,
+      deliveryAddress,
+      notes,
+      paymentMethod,
+      items,
+    } = data;
+
+    const id = createId();
+
+    const [[createdOrder]] = await this.db.batch([
+      this.db
+        .insert(orders)
+        .values({
+          id,
+          customerId,
+          restaurantId,
+          totalInCents,
+          deliveryAddress,
+          notes,
+          paymentMethod,
+          status: "pending",
+        })
+        .returning(),
+      this.db.insert(orderItems).values(
+        items.map((item) => ({
+          orderId: id,
+          productId: item.productId,
+          priceInCents: item.priceInCents,
+          quantity: item.quantity,
+        }))
+      ),
+    ]);
+
+    if (!createdOrder) {
+      throw new Error("Failed to create order.");
+    }
+
+    return createdOrder;
   }
 }

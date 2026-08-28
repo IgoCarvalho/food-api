@@ -8,6 +8,9 @@ export interface OrderRow {
   restaurantId: string;
   status: OrderStatus;
   totalInCents: number;
+  deliveryAddress: string | null;
+  notes: string | null;
+  paymentMethod: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -50,6 +53,9 @@ export interface OrderDetails {
   id: string;
   status: OrderStatus;
   totalInCents: number;
+  deliveryAddress: string | null;
+  notes: string | null;
+  paymentMethod: string | null;
   createdAt: string;
   customer: {
     fullname: string;
@@ -64,11 +70,44 @@ export interface OrderDetails {
   }>;
 }
 
+export interface CreateOrderItemData {
+  productId: string;
+  priceInCents: number;
+  quantity: number;
+}
+
+export interface CreateOrderData {
+  customerId: string;
+  restaurantId: string;
+  totalInCents: number;
+  deliveryAddress?: string | null;
+  notes?: string | null;
+  paymentMethod?: string | null;
+  items: CreateOrderItemData[];
+}
+
+export interface MyOrderListItem {
+  orderId: string;
+  status: OrderStatus;
+  totalInCents: number;
+  createdAt: string;
+  restaurantName: string;
+}
+
 export interface OrdersRepository {
   findById(orderId: string, restaurantId: string): Promise<OrderRow | null>;
+  findByIdAndCustomerId(
+    orderId: string,
+    customerId: string
+  ): Promise<OrderRow | null>;
   updateStatus(
     orderId: string,
     restaurantId: string,
+    status: OrderStatus
+  ): Promise<void>;
+  updateStatusByCustomer(
+    orderId: string,
+    customerId: string,
     status: OrderStatus
   ): Promise<void>;
   list(params: ListOrdersParams): Promise<ListOrdersResult>;
@@ -77,4 +116,6 @@ export interface OrdersRepository {
     restaurantId: string
   ): Promise<OrderDetails | null>;
   findByPeriod(params: FindOrdersByPeriodParams): Promise<OrderRow[]>;
+  findManyByCustomerId(customerId: string): Promise<MyOrderListItem[]>;
+  create(data: CreateOrderData): Promise<OrderRow>;
 }

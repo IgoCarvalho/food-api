@@ -31,6 +31,16 @@ export class SqliteProductsRepository implements ProductsRepository {
       .orderBy(desc(products.createdAt));
   }
 
+  async findActiveByRestaurantId(restaurantId: string): Promise<ProductRow[]> {
+    return await this.db
+      .select()
+      .from(products)
+      .where(
+        and(eq(products.restaurantId, restaurantId), eq(products.active, true))
+      )
+      .orderBy(desc(products.createdAt));
+  }
+
   async findPopularByRestaurantId(
     restaurantId: string
   ): Promise<PopularProduct[]> {
