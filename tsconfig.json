@@ -11,7 +11,8 @@
     "jsx": "react-jsx",
     "jsxImportSource": "hono/jsx",
     "types": [
-      "@cloudflare/workers-types"
+      "@cloudflare/workers-types",
+      "bun-types"
     ],
     "paths": {
       "@/*": [

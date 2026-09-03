@@ -22,7 +22,7 @@ export type SharedModule = SpecMap<{
 }>;
 
 export function buildSharedModule(env: Env) {
-  const authModule: Module<{}, SharedModule> = (c) =>
+  const authModule: Module<Record<never, never>, SharedModule> = (c) =>
     c
       .registerFactory("db", () => buildDb(env.DB))
       .registerFactory<"config", ConfigService>(
