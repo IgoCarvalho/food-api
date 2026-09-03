@@ -5,7 +5,7 @@ import type { OrdersRepository } from "../repositories/orders-repository";
 
 interface CancelOrderParams {
   orderId: string;
-  userId: string;
+  userId?: string;
   restaurantId?: string;
 }
 
@@ -56,7 +56,7 @@ export class CancelOrderUseCase {
     userId,
   }: {
     orderId: string;
-    userId: string;
+    userId?: string;
   }): Promise<void> {
     if (!userId) {
       throw new UnauthorizedError();
